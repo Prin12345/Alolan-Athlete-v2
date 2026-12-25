@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alolan Athlete</title>
+<style>
+:root{--bg:#10202b;--panel:#1a3140;--ink:#f3f0e8;--muted:#9fb3bf;--accent:#ffcf4a;--pick:#3ecf8e}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:#0b1720}
+header h1{font-size:20px;margin:0;flex:1}
+button{font:inherit;border:0;border-radius:8px;padding:8px 14px;background:#2d5266;color:var(--ink);cursor:pointer}
+button:hover{background:#3a6780}
+button.primary{background:var(--accent);color:#222;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+main{padding:18px;max-width:1400px;margin:auto}
+.panel{background:var(--panel);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.muted{color:var(--muted)}
+input[type=text]{font:inherit;padding:6px 8px;border-radius:6px;border:1px solid #446;background:#0f2633;color:var(--ink);width:150px}
+select{font:inherit;padding:5px;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.players{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.order{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.chip{padding:4px 10px;border-radius:20px;background:#244454;font-size:14px}
+.chip.done{opacity:.35;text-decoration:line-through}
+.chip.now{background:var(--accent);color:#222;font-weight:700}
+.banner{font-size:26px;font-weight:700;margin:4px 0 12px}
+.banner span{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw,190px),1fr));gap:14px}
+.card{position:relative;background:#0f2633;border-radius:10px;padding:6px;text-align:center;cursor:pointer;transition:transform .1s}
+.card:hover{transform:translateY(-3px);outline:3px solid var(--accent)}
+.card img{width:100%;display:block;border-radius:6px}
+.card .nm{font-size:14px;margin-top:4px}
+.card.taken{cursor:default;opacity:.35;transform:none;outline:none}
+.card .who{position:absolute;inset:auto 6px 30px 6px;background:var(--pick);color:#06281a;font-weight:700;border-radius:6px;padding:3px}
+.teams{--tw:calc(var(--cw,190px)*.55);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--tw)*4 + 70px)),1fr));gap:14px}
+#finalTeams{--tw:var(--cw,190px)}
+.team h3{margin:0 0 8px}
+.team .mini{display:grid;grid-template-columns:repeat(4,minmax(0,var(--tw)));gap:8px}
+.team .mini figure{margin:0;text-align:center;font-size:14px}
+.team .mini img{width:100%;border-radius:4px}
+.team .slot{aspect-ratio:5/7;border:2px dashed #3b5a6a;border-radius:6px}
+textarea{width:100%;height:150px;font:13px ui-monospace,monospace;background:#0f2633;color:var(--ink);border-radius:8px;border:1px solid #446;padding:8px}
+.hide{display:none!important}
+body.share .hostonly{display:none!important}
+dialog{background:var(--panel);color:var(--ink);border:0;border-radius:12px;max-width:520px}
+.dice{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.die{background:#0f2633;border-radius:8px;padding:8px 12px;text-align:center}
+.die b{font-size:28px;display:block}
+#game{max-width:none}
+.gwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media(max-width:900px){.gwrap{grid-template-columns:1fr}}
+.lineup{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.lineup figure{margin:0;background:var(--panel);border-radius:10px;padding:6px;text-align:center;width:var(--lw,150px);cursor:zoom-in}
+.lineup img{width:100%;border-radius:6px;display:block}
+.lineup figcaption{font-size:13px;margin-top:4px}
+.lineup figcaption b{display:block;font-size:14px}
+#boardWrap{position:relative;background:#0b1720;border-radius:12px;overflow:hidden;user-select:none;touch-action:none;min-height:300px}
+#boardImg{width:100%;display:block;pointer-events:none}
+#boardEmpty{padding:60px 20px;text-align:center}
+.tok{position:absolute;width:var(--tk,56px);transform:translate(-50%,-50%);cursor:grab;text-align:center;z-index:2}
+.tok.drag{cursor:grabbing;z-index:5}
+.tok img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid var(--pc);display:block;background:#fff;transition:transform .15s}
+.tok.faint img{transform:rotate(90deg);filter:grayscale(.6)}
+.tok span{display:inline-block;margin-top:2px;font-size:11px;font-weight:700;background:var(--pc);color:#111;border-radius:6px;padding:1px 5px;white-space:nowrap}
+.side .panel{padding:12px 14px;margin-bottom:12px}
+.side h3{margin:0 0 8px;font-size:16px}
+.lrow{display:flex;gap:8px;align-items:center;margin:6px 0}
+.lrow .pn{width:90px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow select{flex:1;min-width:0}
+.bigdie{font-size:84px;line-height:1;text-align:center;margin:4px 0}
+#rollLog{font-size:13px;max-height:110px;overflow:auto}
+.score{display:flex;align-items:center;gap:8px;margin:5px 0}
+.score .pn{flex:1;font-weight:600}
+.score b{width:34px;text-align:center;font-size:20px}
+.score button{padding:2px 10px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--pc);margin-right:6px}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
+#zoom img{max-height:92vh;max-width:92vw;border-radius:12px}
+.tabs{display:flex;gap:4px;margin-right:auto}.tabs button{background:#1d3746;border-radius:8px 8px 0 0;padding:8px 18px}.tabs button.on{background:var(--accent);color:#222;font-weight:700}
+.rules-note{background:#0f2633;border-left:4px solid var(--accent);border-radius:6px;padding:8px 10px;font-size:14px;margin-bottom:10px}.rules-note table{border-collapse:collapse;margin-top:6px;font-size:13px}.rules-note td,.rules-note th{padding:2px 8px;text-align:center}.rules-note tr.cur{background:var(--accent);color:#222;font-weight:700}
+.score{flex-wrap:wrap}.score .aw{display:flex;gap:4px;width:100%;padding-left:17px}.score .aw button{font-size:12px;padding:3px 8px}
+#roomPanel{position:fixed;top:56px;right:14px;width:340px;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#roomPanel input[type=text]{width:100%}
+.seatBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.seatBtns button{font-size:17px;padding:12px 18px}
+.pcard{cursor:pointer}
+.pcard.off{cursor:default}
+.rdy{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.mytok img{box-shadow:0 0 0 3px #fff}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--gw,190px),1fr));gap:14px}
+.gcard{margin:0;background:var(--panel);border-radius:10px;padding:8px}
+.gcard img{width:100%;border-radius:6px;display:block;cursor:zoom-in}
+.gcard figcaption{font-size:14px;margin-top:6px}
+.gcard figcaption div{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.gcard textarea{height:64px;font:13px system-ui,sans-serif}
+.gnote{font-size:13px;background:#0f2633;border-radius:6px;padding:5px 7px;margin-top:4px;white-space:pre-wrap;text-align:left}
+.lineup .lnote{font-size:12px;color:var(--accent);margin-top:3px;white-space:pre-wrap;text-align:left}
+.ptabs{display:flex;gap:4px;margin-left:16px}
+.tkdot{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:#fff;color:#111;font:700 11px/22px system-ui;text-align:center;border:2px solid #111;cursor:grab;z-index:2;white-space:nowrap}
+.tkdot.sel{outline:3px solid var(--accent);z-index:3}
+.tkdot.start{background:#69db7c}.tkdot.finish{background:#111;color:#fff;border-color:#fff}
+.tkdot.faint{background:#ff6b6b}.tkdot.z{background:#da77f2}.tkdot.arrow{background:#4dabf7}.tkdot.mountain{background:#c0a080}
+.tkdot.corner{border-style:dashed}
+.tkrow{display:flex;align-items:center;gap:8px;margin:7px 0}
+.tkrow input[type=number]{width:70px;font:inherit;padding:4px;border-radius:6px}
+.tok .place{background:#ffd43b;color:#111}
+#askBox{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:60;width:min(520px,92vw);box-shadow:0 12px 40px rgba(0,0,0,.6);border-radius:12px}
+#askBox .panel{border:2px solid var(--accent);margin:0}
+#pAsk{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:60;width:min(520px,92vw);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.ctext{font-size:12px;text-align:left;margin-top:5px;line-height:1.35}.ctext b{display:block;font-size:12.5px;color:var(--accent)}.cten{color:var(--muted);font-size:11px;margin-top:3px}
+</style>
+</head>
+<body>
+<header>
+  <h1 style="flex:0 0 auto;margin-right:16px">Alolan Athlete</h1>
+  <nav class="tabs"><button id="tabDraft" class="on">1 · Draft</button><button id="tabPlay" disabled title="Finish the draft first">2 · Play</button><button id="tabCards" disabled title="Load cards first">3 · Cards</button><button id="tabTracks" title="Map each board's spaces">4 · Tracks</button></nav>
+  <label id="sizeBox" class="hostonly hide">Card size <input type="range" id="size" min="100" max="420" value="190"></label>
+  <button class="langBtn" onclick="setLang(LANG==='th'?'en':'th')" title="ภาษาไทย / English">ไทย</button>
+  <button id="roomBtn" title="Let friends join from their own browser">🌐 Online room</button>
+  <button id="shareBtn" class="hostonly" title="Hide setup controls for screen sharing">Clean view for sharing</button>
+  <button id="unshareBtn" class="hide">Show controls</button>
+</header>
+<main>
+<div id="draftTab">
+
+<!-- SETUP -->
+<section id="setup" class="panel hostonly">
+  <p class="muted" style="float:right;margin:0"><a href="?play" style="color:var(--accent)">Joining a friend's game? →</a></p>
+  <h2 style="margin-top:0">1. Load racer cards</h2>
+  <p class="muted">Select all your racer card images (⌘A in the file picker). Each card's name comes from its file name, so <i>Dugtrio.png</i> shows as "Dugtrio". Nothing is uploaded; everything stays on your Mac.</p>
+  <div class="row">
+    <input type="file" id="files" accept="image/*" multiple>
+    <span id="loaded" class="muted">No cards loaded.</span>
+  </div>
+  <p id="hostedInfo" class="muted" style="font-size:13px;margin:6px 0 0"></p>
+
+  <h2>2. Players</h2>
+  <div class="row">
+    <label>Number of players
+      <select id="pc"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
+    </label>
+    <span class="muted">List them in seating (clockwise) order.</span>
+  </div>
+  <div class="players" id="names"></div>
+
+  <h2>3. Who picks first?</h2>
+  <div class="row">
+    <button id="rollBtn">Roll off (highest picks first)</button>
+    <label>or choose: <select id="firstSel"></select></label>
+  </div>
+  <div id="rollOut"></div>
+
+  <p style="margin-top:18px"><button id="startBtn" class="primary" disabled>Start draft</button>
+  <span id="startHint" class="muted"></span></p>
+</section>
+
+<!-- DRAFT -->
+<section id="draft" class="hide">
+  <div class="panel">
+    <div class="banner" id="banner"></div>
+    <div class="muted" id="roundInfo"></div>
+    <div class="order" id="order"></div>
+    <div class="row" style="margin-top:10px">
+      <button id="undoBtn">Undo last pick</button>
+      <button id="randomBtn" title="Pick a random remaining card for the current player">Random pick</button>
+      <button id="restartBtn" class="hostonly">Start over</button>
+    </div>
+  </div>
+  <div class="grid" id="pool"></div>
+  <h2 style="margin-top:24px">Teams</h2>
+  <div class="teams" id="teams"></div>
+</section>
+
+<!-- RESULTS -->
+<section id="results" class="hide">
+  <div class="panel">
+    <div class="banner">Draft complete! 🏁</div>
+    <p class="muted">Each player now has 4 racers. Before each race, everyone secretly picks one and reveals it at the same time.</p>
+    <button class="primary" id="playBtn">Go to the Play tab ▶</button>
+  </div>
+  <div class="teams" id="finalTeams"></div>
+  <div class="panel hostonly" style="margin-top:16px">
+    <h3 style="margin-top:0">Racer tokens to upload to Owlbear</h3>
+    <p class="muted">Only these racers are in play, so you can skip the other tokens.</p>
+    <textarea id="uploadList" readonly></textarea>
+    <p><button id="copyBtn">Copy list</button> <span id="copied" class="muted"></span>
+    <button id="restart2">New draft (same cards)</button></p>
+  </div>
+</section>
+</div>
+<div id="cardsTab" class="hide">
+  <div class="panel row">
+    <input type="text" id="gSearch" placeholder="Search name or note…" style="width:220px">
+    <select id="gFilter"><option value="all">All cards</option></select>
+    <label class="muted">Size <input type="range" id="gSize" min="120" max="360" value="190"></label>
+    <span id="gCount" class="muted"></span>
+  </div>
+  <p class="muted" style="margin:-6px 0 12px;font-size:13px">Notes save in this browser and show live to everyone in the online room, plus under racing cards on the Play tab. Click a card to enlarge it.</p>
+  <div class="ggrid" id="gGrid"></div>
+</div>
+<div id="tracksTab" class="hide">
+  <div class="panel row">
+    <label>Board <select id="tkBoard"></select></label>
+    <button id="tkAdd" class="on-btn">➕ Add spaces: ON</button>
+    <label class="muted"><input type="checkbox" id="tkInsert"> Insert after selected</label>
+    <button id="tkUndo">Undo last space</button>
+    <button id="tkDel">Delete selected</button>
+    <button id="tkClear">Clear board</button>
+    <button id="tkReset">Reset board to built-in</button>
+    <button id="tkExport" class="primary">Download tracks.json</button>
+    <label class="muted">Import <input type="file" id="tkImport" accept=".json,application/json"></label>
+  </div>
+  <p class="muted" style="margin:-6px 0 12px;font-size:13px" id="tkHelp">The 4 Alolan Athlete boards come already mapped. Check them here and fix anything wrong. To map a new board, click each space in order, from <b>Start</b> to the <b>finish</b>. The first space you click is Start and the last is the finish. Click a dot to select it and tag it on the right; drag a dot to nudge it. Edits save in this browser. When all 4 boards are done, download <b>tracks.json</b> and upload it to your GitHub repo next to index.html.</p>
+  <div class="gwrap">
+    <div id="tkWrap" style="position:relative;background:#0b1720;border-radius:12px;overflow:hidden;user-select:none;touch-action:none;min-height:200px;cursor:crosshair">
+      <img id="tkImg" style="width:100%;display:block;pointer-events:none" alt="">
+      <div id="tkDots"></div>
+    </div>
+    <div class="side"><div class="panel" id="tkSel"></div></div>
+  </div>
+</div>
+<div id="playTab" class="hide">
+<!-- GAME -->
+<section id="game">
+  <div class="gwrap">
+    <div>
+      <div class="lineup" id="lineup"></div>
+      <div id="boardWrap">
+        <div id="boardEmpty" class="muted">Load your board images in the panel on the right →</div>
+        <img id="boardImg" class="hide" alt="">
+        <div id="tokLayer"></div>
+      </div>
+      <p class="muted hostonly" style="font-size:13px">Drag tokens to move them. Double-click a token to faint it (it turns sideways) or recover it.</p>
+    </div>
+    <div class="side">
+      <div class="panel">
+        <div class="banner" id="raceTitle" style="font-size:22px;margin:0 0 6px"></div>
+        <div class="muted" id="raceBoardName"></div>
+        <div class="hostonly" style="margin-top:8px">
+          <div class="lrow"><span class="pn">Board</span><select id="boardSel"></select></div>
+          <div class="lrow"><span class="pn">Boards</span><input type="file" id="boardFiles" accept="image/*" multiple style="width:100%"></div>
+          <div class="lrow"><span class="pn">Tokens</span><input type="file" id="tokFiles" accept="image/*" multiple style="width:100%"></div>
+          <div class="lrow"><span class="pn">Token size</span><input type="range" id="tokSize" min="24" max="140" value="56" style="flex:1"></div>
+          <div class="lrow"><span class="pn">Card size</span><input type="range" id="lineSize" min="90" max="320" value="150" style="flex:1"></div>
+          <p class="muted" style="font-size:12px;margin:4px 0 0" id="tokInfo">Token files are matched to racers by file name. Racers without a token file use their card art.</p>
+        </div>
+      </div>
+
+      <div class="panel" id="pickPanel">
+        <h3>Choose racers for this race</h3><p class="muted" style="font-size:12px;margin:0 0 6px">Picks show only as "✓ Ready" until you reveal, so they stay secret on a shared screen. Tip: have friends message you their pick privately.</p>
+        <div id="pickRows"></div>
+        <button class="primary" id="revealBtn" style="margin-top:8px">Reveal all &amp; place on board</button>
+        <button id="randPickBtn" style="margin-top:8px">Random for empty</button>
+      </div>
+
+      <div class="panel">
+        <h3>Turn</h3>
+        <div class="order" id="turnOrder"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="primary" id="nextTurnBtn">Next turn ▶</button>
+          <label>First: <select id="startSel"></select></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="controlBtn" title="Lets the host drag any token, faint or recover it, and undo">🛠 Control mode: OFF</button>
+          <button id="undoGameBtn" class="hide">↩ Undo</button>
+          <button id="scriptBtn" title="Scripted powers for the cards built so far">✨ Powers: auto</button>
+        </div>
+        <p class="muted" id="trackInfo" style="font-size:12px;margin:6px 0 0"></p>
+      </div>
+
+      <div class="panel" style="text-align:center">
+        <h3 style="text-align:left">D6</h3>
+        <div class="bigdie" id="dieFace">⚀</div>
+        <button class="primary" id="rollDieBtn" style="font-size:18px;padding:10px 26px">Roll</button>
+        <div id="rollLog" class="muted" style="text-align:left;margin-top:8px"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Points</h3>
+        <div id="scoreNote" class="rules-note"></div>
+        <div id="scores"></div>
+      </div>
+
+      <div class="panel">
+        <button id="endRaceBtn">End race</button>
+        <p class="muted" style="font-size:12px;margin:6px 0 0">Racers used this race can't be picked again. The next race's "First" defaults to the player you choose.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+</main>
+<div id="zoom" class="hide"></div>
+<div id="askBox" class="hide"></div>
+<!-- ONLINE ROOM (host) -->
+<div id="roomPanel" class="panel hide">
+  <h3 style="margin-top:0">🌐 Online room</h3>
+  <div id="roomBody"></div>
+</div>
+
+<!-- PLAYER APP (friends) -->
+<div id="pApp" class="hide">
+  <header><h1 style="flex:0 0 auto">Alolan Athlete</h1><nav class="tabs ptabs hide" id="pTabs"><button id="pTabGame" class="on">Game</button><button id="pTabCards">Cards</button></nav><span style="flex:1"></span><button class="langBtn" onclick="setLang(LANG==='th'?'en':'th')" title="ภาษาไทย / English">ไทย</button><span id="pWho" class="muted"></span>
+    <label class="muted" style="font-size:13px">Card size <input type="range" id="pSize" min="90" max="320" value="150"></label></header>
+  <main id="pMain"></main>
+</div>
+
+
+<script>
+const $=id=>document.getElementById(id);
+// ================= LANGUAGE (English / ไทย) — each device picks its own =================
+let LANG=(()=>{try{return localStorage.getItem('aa_lang')||'en'}catch(e){return 'en'}})();
+const B=(en,th)=>({en,th});                       // a bilingual message, stored and sent as both
+const lg=x=>x==null?'':typeof x==='string'?x:(x[LANG]||x.en||'');
+const T=(en,th)=>LANG==='th'?th:en;              // render-time text
+const tNameTh=t=>esc(cards[t.ci].name)+' ของ '+esc(players[t.p]);
+const whoTh=t=>`${cards[t.ci].name} ของ ${players[t.p]}`;
+const W=t=>B(who(t),whoTh(t));
+const COLTH={red:'แดง',blue:'ฟ้า',yellow:'เหลือง',green:'เขียว',pink:'ชมพู',purple:'ม่วง',orange:'ส้ม'};
+const FORK_TH={'Right (long way)':'ขวา (ทางไกล)','Left (shortcut over the Mountain)':'ซ้าย (ทางลัดข้ามภูเขา)','Down (long way)':'ลง (ทางไกล)','Up (shortcut, more Faint spaces)':'ขึ้น (ทางลัด มีช่องสลบเยอะกว่า)'};
+const lgTh=l=>FORK_TH[l]||l;
+// fixed on-screen text
+const STATIC_TH={
+'1 · Draft':'1 · ดราฟต์','2 · Play':'2 · เล่น','3 · Cards':'3 · การ์ด','4 · Tracks':'4 · สนาม','🌐 Online room':'🌐 ห้องออนไลน์','Clean view for sharing':'มุมมองสำหรับแชร์จอ','Show controls':'แสดงปุ่มควบคุม',
+'1. Load racer cards':'1. โหลดการ์ดนักแข่ง','2. Players':'2. ผู้เล่น','3. Who picks first?':'3. ใครเลือกก่อน?','Number of players':'จำนวนผู้เล่น','List them in seating (clockwise) order.':'เรียงตามที่นั่ง (ตามเข็มนาฬิกา)',
+'Roll off (highest picks first)':'ทอยแข่ง (ได้มากสุดเลือกก่อน)','or choose:':'หรือเลือก:','Start draft':'เริ่มดราฟต์','No cards loaded.':'ยังไม่ได้โหลดการ์ด','Roll off or choose who picks first.':'ทอยแข่งหรือเลือกว่าใครเลือกก่อน',
+"Joining a friend's game? →":'จะเข้าเกมของเพื่อน? →','Rolls:':'ผลทอย:','Tie, reroll:':'เสมอ ทอยใหม่:','picks first.':'ได้เลือกก่อน','Select all your racer card images (⌘A in the file picker). Each card\'s name comes from its file name, so':'เลือกรูปการ์ดนักแข่งทั้งหมด (⌘A ในหน้าต่างเลือกไฟล์) ชื่อการ์ดมาจากชื่อไฟล์ เช่น',
+'shows as "Dugtrio". Nothing is uploaded; everything stays on your Mac.':'จะแสดงเป็น "Dugtrio" ไม่มีการอัปโหลด ทุกอย่างอยู่ในเครื่อง Mac ของคุณ',
+'Undo last pick':'ย้อนการเลือกล่าสุด','Random pick':'สุ่มเลือก','Start over':'เริ่มใหม่','Click again to confirm':'กดอีกครั้งเพื่อยืนยัน','Teams':'ทีม','Card size':'ขนาดการ์ด',
+'Draft complete! 🏁':'ดราฟต์เสร็จแล้ว! 🏁','Each player now has 4 racers. Before each race, everyone secretly picks one and reveals it at the same time.':'ตอนนี้ทุกคนมีนักแข่ง 4 ตัว ก่อนแต่ละเรซ ทุกคนแอบเลือก 1 ตัวแล้วเปิดพร้อมกัน',
+'Go to the Play tab ▶':'ไปแท็บเล่น ▶','Racer tokens to upload to Owlbear':'โทเคนนักแข่งที่ต้องใช้','Only these racers are in play, so you can skip the other tokens.':'ใช้เฉพาะนักแข่งเหล่านี้ ไม่ต้องใช้โทเคนอื่น','Copy list':'คัดลอกรายชื่อ','New draft (same cards)':'ดราฟต์ใหม่ (การ์ดชุดเดิม)','Copied!':'คัดลอกแล้ว!',
+'Board':'สนาม','Boards':'รูปสนาม','Tokens':'โทเคน','Token size':'ขนาดโทเคน','Token files are matched to racers by file name. Racers without a token file use their card art.':'จับคู่ไฟล์โทเคนกับนักแข่งตามชื่อไฟล์ นักแข่งที่ไม่มีโทเคนจะใช้รูปการ์ดแทน',
+'Choose racers for this race':'เลือกนักแข่งสำหรับเรซนี้','Picks show only as "✓ Ready" until you reveal, so they stay secret on a shared screen. Tip: have friends message you their pick privately.':'ระหว่างเลือกจะแสดงแค่ "✓ พร้อม" จนกว่าจะเปิด เลยเป็นความลับแม้แชร์จอ เคล็ดลับ: ให้เพื่อนส่งข้อความบอกตัวที่เลือกมาทางแชท',
+'Reveal all & place on board':'เปิดทั้งหมดและวางบนสนาม','Random for empty':'สุ่มให้คนที่ยังไม่เลือก','— pick —':'— เลือก —','✓ Ready':'✓ พร้อม','Change':'เปลี่ยน','Everyone needs a racer first':'ทุกคนต้องเลือกนักแข่งก่อน',
+'Turn':'เทิร์น','Next turn ▶':'เทิร์นถัดไป ▶','First:':'คนแรก:','🛠 Control mode: OFF':'🛠 โหมดควบคุม: ปิด','🛠 Control mode: ON':'🛠 โหมดควบคุม: เปิด','↩ Undo':'↩ ย้อนกลับ','✨ Powers: auto':'✨ พลัง: อัตโนมัติ','✨ Powers: manual':'✨ พลัง: เล่นเอง',
+'Roll':'ทอย','Stand up (skip move)':'ลุกขึ้น (ข้ามการเดิน)','Points':'คะแนน','End race':'จบเรซ','Click again to end race':'กดอีกครั้งเพื่อจบเรซ','Racers used this race can\'t be picked again. The next race\'s "First" defaults to the player you choose.':'นักแข่งที่ใช้ในเรซนี้เลือกซ้ำไม่ได้ เรซถัดไปจะเริ่มจากผู้เล่นที่ตั้งไว้ในช่อง "คนแรก"',
+'Racers are hidden until everyone has picked and you press Reveal.':'นักแข่งจะถูกซ่อนไว้จนทุกคนเลือกเสร็จและกดเปิด','Drag tokens to move them. Double-click a token to faint it (it turns sideways) or recover it.':'ลากโทเคนเพื่อย้าย ดับเบิลคลิกเพื่อทำให้สลบ (โทเคนจะเอียง) หรือฟื้น',
+'Load your board images in the panel on the right →':'โหลดรูปสนามที่แผงด้านขวา →','Game over':'จบเกม','Game over.':'จบเกม','Highest total wins; a tie is a shared win.':'คะแนนรวมมากสุดชนะ ถ้าเสมอถือว่าชนะร่วมกัน','Race':'เรซ','1st':'ที่ 1','2nd':'ที่ 2',
+'Room code':'รหัสห้อง','Copy invite link':'คัดลอกลิงก์เชิญ','Nobody yet.':'ยังไม่มีใคร','choosing a seat…':'กำลังเลือกที่นั่ง…','Start online room':'เปิดห้องออนไลน์','Connecting…':'กำลังเชื่อมต่อ…',
+'Keep this tab open: your browser is the game server. You can still do everything yourself.':'เปิดแท็บนี้ไว้ตลอด เบราว์เซอร์ของคุณคือเซิร์ฟเวอร์เกม คุณยังควบคุมทุกอย่างได้เอง',
+'Let friends join from their own browser: they pick their racers secretly, roll on their turn and move their own token. No download needed for them.':'ให้เพื่อนเข้าจากเบราว์เซอร์ของตัวเอง: แอบเลือกนักแข่ง ทอยในเทิร์นตัวเอง และย้ายโทเคนของตัวเอง ไม่ต้องดาวน์โหลดอะไร',
+'Join a game':'เข้าร่วมเกม','Room code':'รหัสห้อง','Your name':'ชื่อของคุณ','Join':'เข้าร่วม','Which player are you?':'คุณคือผู้เล่นคนไหน?',"Don't see your name? Ask the host to set the player names first.":'ไม่เห็นชื่อตัวเอง? ให้โฮสต์ตั้งชื่อผู้เล่นก่อน',
+'Waiting for the host to start the draft…':'รอโฮสต์เริ่มดราฟต์…','Waiting for the host to start the game…':'รอโฮสต์เริ่มเกม…','Your pick!':'ตาคุณเลือก!','Tap a racer.':'แตะเลือกนักแข่ง','Waiting for':'รอ','to pick…':'เลือก…',', pick a racer!':' เลือกนักแข่ง!',
+'You are':'คุณคือ','Game':'เกม','Cards':'การ์ด','Size':'ขนาด','End my turn':'จบเทิร์นของฉัน',"It's your turn!":'ตาคุณแล้ว!','Nobody else can see your pick until the host reveals everyone.':'ไม่มีใครเห็นตัวที่คุณเลือกจนกว่าโฮสต์จะเปิดพร้อมกัน',
+'Drag your own token to move it. Double-click it to faint or recover.':'ลากโทเคนของคุณเพื่อย้าย ดับเบิลคลิกเพื่อสลบหรือฟื้น','You can change only your own score. Every change shows in the log.':'คุณแก้ได้เฉพาะคะแนนของตัวเอง ทุกการเปลี่ยนจะขึ้นในบันทึก',
+'Waiting for the host to load the board…':'รอโฮสต์โหลดสนาม…','Disconnected from the host. Reload this page to rejoin.':'หลุดการเชื่อมต่อจากโฮสต์ รีโหลดหน้านี้เพื่อเข้าใหม่','Final scores':'คะแนนสุดท้าย','(you)':'(คุณ)',
+'All cards':'การ์ดทั้งหมด','Drafted':'ถูกดราฟต์','In this race':'ในเรซนี้','With notes':'มีโน้ต','racing':'กำลังแข่ง','used':'ใช้แล้ว',
+'Notes save in this browser and show live to everyone in the online room, plus under racing cards on the Play tab. Click a card to enlarge it.':'โน้ตจะบันทึกในเบราว์เซอร์นี้ และแสดงให้ทุกคนในห้องออนไลน์เห็นทันที รวมถึงใต้การ์ดที่กำลังแข่งในแท็บเล่น คลิกการ์ดเพื่อขยาย',
+'➕ Add spaces: ON':'➕ เพิ่มช่อง: เปิด','➕ Add spaces: OFF':'➕ เพิ่มช่อง: ปิด','Insert after selected':'แทรกหลังช่องที่เลือก','Undo last space':'ย้อนช่องล่าสุด','Delete selected':'ลบช่องที่เลือก','Clear board':'ล้างสนาม','Click again to clear':'กดอีกครั้งเพื่อล้าง',
+'Reset board to built-in':'คืนค่าสนามเป็นแบบที่ติดมา','Download tracks.json':'ดาวน์โหลด tracks.json','Import':'นำเข้า','Arrow':'ลูกศร','Either way':'เลือกทางได้','racer chooses forward or back this many':'นักแข่งเลือกเดินหน้าหรือถอยหลังเท่านี้',
+'Faint space':'ช่องสลบ','Z Crystal':'Z Crystal','Mountain':'ภูเขา','Corner':'หัวมุม','Colour':'สี','Finish (needed when the track branches)':'เส้นชัย (ต้องตั้งเมื่อสนามมีทางแยก)','Next spaces':'ช่องถัดไป','blank = the next number; two numbers = a fork':'เว้นว่าง = ช่องเลขถัดไป ใส่สองเลข = ทางแยก',
+'Fork choices':'ตัวเลือกทางแยก','◀ Prev':'◀ ก่อนหน้า','Next ▶':'ถัดไป ▶','+ forward, − back, 0 none':'+ เดินหน้า, − ถอยหลัง, 0 ไม่มี','Start':'จุดเริ่ม','red':'แดง','blue':'ฟ้า','yellow':'เหลือง','green':'เขียว','pink':'ชมพู','purple':'ม่วง','orange':'ส้ม',
+'Click a dot to tag it. Tags: arrow (spaces and direction), Faint space, Z Crystal, Mountain, corner (for Sandshrew and Wishiwashi), and colour (for Xurkitree).':'คลิกจุดเพื่อติดแท็ก: ลูกศร (จำนวนช่องและทิศ), ช่องสลบ, Z Crystal, ภูเขา, หัวมุม (สำหรับ Sandshrew และ Wishiwashi) และสี (สำหรับ Xurkitree)',
+'The 4 Alolan Athlete boards come already mapped. Check them here and fix anything wrong. To map a new board, click each space in order, from':'สนาม Alolan Athlete ทั้ง 4 แบบแมปไว้ให้แล้ว ตรวจและแก้ได้ที่นี่ ถ้าจะแมปสนามใหม่ ให้คลิกแต่ละช่องตามลำดับ จาก',
+'to the':'ไปจนถึง','finish':'เส้นชัย','. The first space you click is Start and the last is the finish. Click a dot to select it and tag it on the right; drag a dot to nudge it. Edits save in this browser. When all 4 boards are done, download':' ช่องแรกที่คลิกคือจุดเริ่ม ช่องสุดท้ายคือเส้นชัย คลิกจุดเพื่อเลือกแล้วติดแท็กทางขวา ลากจุดเพื่อขยับ การแก้จะบันทึกในเบราว์เซอร์นี้ เมื่อแมปครบทั้ง 4 สนาม ให้ดาวน์โหลด',
+'and upload it to your GitHub repo next to index.html.':'แล้วอัปโหลดไว้ใน GitHub repo ข้าง index.html','Lets the host drag any token, faint or recover it, and undo':'ให้โฮสต์ลากโทเคนไหนก็ได้ ทำให้สลบหรือฟื้น และย้อนกลับได้',
+'Hide setup controls for screen sharing':'ซ่อนปุ่มตั้งค่าเวลาแชร์จอ','Let friends join from their own browser':'ให้เพื่อนเข้าจากเบราว์เซอร์ของตัวเอง','Finish the draft first':'ดราฟต์ให้เสร็จก่อน','Load cards first':'โหลดการ์ดก่อน',"Map each board's spaces":'แมปช่องของแต่ละสนาม',
+'Pick a random remaining card for the current player':'สุ่มการ์ดที่เหลือให้ผู้เล่นปัจจุบัน','Scripted powers for the cards built so far':'พลังการ์ดแบบอัตโนมัติ','Left | Right':'ซ้าย | ขวา',"Notes… (e.g. copied Komala's ability)":'โน้ต… (เช่น ก๊อปพลังของ Komala มา)','Search name or note…':'ค้นหาชื่อหรือโน้ต…','auto':'อัตโนมัติ',
+'🥇 1st place =':'🥇 ที่ 1 =','pts · 🥈 2nd place =':'แต้ม · 🥈 ที่ 2 =','pts · ⚡ each Z Crystal space landed on =':'แต้ม · ⚡ หยุดบนช่อง Z Crystal ครั้งละ','🥇 1st =':'🥇 ที่ 1 =','· 🥈 2nd =':'· 🥈 ที่ 2 =','· ⚡ Z Crystal =':'· ⚡ Z Crystal =',
+'Looking for images on this site…':'กำลังหารูปบนเว็บนี้…','picks first.':'ได้เลือกก่อน','Tie, reroll:':'เสมอ ทอยใหม่:','Card cutter: one image per card':'ตัดการ์ด: แยกรูปทีละใบ','Copy':'คัดลอก',
+};
+const RX_TH=[
+[/^Draft (\d) of 2 · pick (\d+) of (\d+)( · snake order:)?$/,(m,a,b,c,d)=>`ดราฟต์รอบ ${a}/2 · เลือกครั้งที่ ${b}/${c}${d?' · ลำดับงู:':''}`],
+[/^Race (\d) of 4$/,(m,a)=>`เรซที่ ${a} จาก 4`],[/^Race (\d)$/,(m,a)=>`เรซที่ ${a}`],[/^Race (\d) scoring:$/,(m,a)=>`คะแนนเรซที่ ${a}:`],[/^Race (\d):$/,(m,a)=>`เรซที่ ${a}:`],
+[/^(\d+) of (\d+) cards$/,(m,a,b)=>`${a} จาก ${b} ใบ`],[/^(\d+) cards loaded( from the site)?\.$/,(m,a,b)=>`โหลดการ์ดแล้ว ${a} ใบ${b?' (จากเว็บ)':''}`],
+[/^Need at least (\d+) cards for (\d+) players \(loaded (\d+)\)\.$/,(m,a,b,c)=>`ต้องมีการ์ดอย่างน้อย ${a} ใบสำหรับ ${b} คน (โหลดแล้ว ${c})`],
+[/^Automatic movement on \((\d+) spaces mapped\)\. Turn on Control mode to move tokens by hand\.$/,(m,a)=>`เดินอัตโนมัติเปิดอยู่ (แมปไว้ ${a} ช่อง) เปิดโหมดควบคุมเพื่อย้ายโทเคนด้วยมือ`],
+[/^(.+) \((\d+) spaces\)$/,(m,a,b)=>`${a} (${b} ช่อง)`],[/^(\d+) spaces mapped\.$/,(m,a)=>`แมปแล้ว ${a} ช่อง`],[/^Space (\d+)$/,(m,a)=>`ช่อง ${a}`],[/^Finish \((\d+)\)$/,(m,a)=>`เส้นชัย (${a})`],
+[/^Connected \((\d+)\)$/,(m,a)=>`เชื่อมต่อแล้ว (${a})`],[/^🌐 Room (\w+)$/,(m,a)=>`🌐 ห้อง ${a}`],
+[/^From this site: (\d+) cards, (\d+) tokens, (\d+) boards\. You can still pick files manually to override\.$/,(m,a,b,c)=>`จากเว็บ: การ์ด ${a} ใบ, โทเคน ${b} ตัว, สนาม ${c} แบบ เลือกไฟล์เองเพื่อแทนที่ได้`],
+[/^Choose your racer for Race (\d)$/,(m,a)=>`เลือกนักแข่งสำหรับเรซที่ ${a}`],[/^You picked (.+)\. Tap another to change\.$/,(m,a)=>`คุณเลือก ${a} แล้ว แตะตัวอื่นเพื่อเปลี่ยน`],
+[/^🏆 (.+) wins? with (\d+) points!$/,(m,a,b)=>`🏆 ${a.replace(/ & /g,' และ ')} ชนะด้วย ${b} แต้ม!`],[/^(.+): (✓ ready|choosing…)$/,(m,a,b)=>`${a}: ${b==='✓ ready'?'✓ พร้อม':'กำลังเลือก…'}`],
+[/^This board has no track mapped yet, so tokens move by hand\. Map it on the Tracks tab\.$/,()=>'สนามนี้ยังไม่มีการแมปช่อง โทเคนต้องย้ายด้วยมือ แมปได้ที่แท็บสนาม'],
+[/^(\d+) cards cut from sheet (\d)/,(m,a,b)=>`ตัดการ์ดจากแผ่นที่ ${b} ได้ ${a} ใบ`],
+[/^🥇 1st \+(\d)$/,(m,a)=>`🥇 ที่ 1 +${a}`],[/^🥈 2nd \+(\d)$/,(m,a)=>`🥈 ที่ 2 +${a}`],[/^(.+) \(taken\)$/,(m,a)=>`${a} (มีคนเลือกแล้ว)`],[/^(.+) \(you\)$/,(m,a)=>`${a} (คุณ)`],
+[/^(.+) picks first\.$/,(m,a)=>`${a} ได้เลือกก่อน`],[/^This board \((.+)\) has no track mapped yet, so tokens move by hand\. Map it on the Tracks tab\.$/,(m,a)=>`สนามนี้ (${a}) ยังไม่มีการแมปช่อง โทเคนต้องย้ายด้วยมือ แมปได้ที่แท็บสนาม`],
+];
+function thText(s){const k=s.trim();if(!k)return null;if(STATIC_TH[k])return s.replace(k,STATIC_TH[k]);for(const [re,f] of RX_TH){const m=k.match(re);if(m)return s.replace(k,f(...m))}return null}
+const NOI18N='script,style,[data-noi18n],#rollLog,#askBox,#pAsk,.lnote,.gnote,textarea,input,select option[data-raw]';
+function trAttrs(el){for(const a of ['placeholder','title']){if(!el.hasAttribute(a))continue;const k='__en_'+a,kt='__th_'+a,cur=el.getAttribute(a);
+  if(el[k]==null||(cur!==el[kt]&&cur!==el[k]))el[k]=cur;const v=LANG==='th'?(thText(el[k])||el[k]):el[k];el[kt]=v;if(cur!==v)el.setAttribute(a,v)}}
+function trText(n){const p=n.parentElement;if(!p||p.closest(NOI18N))return;const cur=n.nodeValue;
+  if(n.__en==null||(cur!==n.__th&&cur!==n.__en))n.__en=cur;const t=LANG==='th'?thText(n.__en):null,v=t!=null?t:n.__en;n.__th=t;if(cur!==v)n.nodeValue=v}
+function i18nNode(n){
+  if(n.nodeType===3)return trText(n);if(n.nodeType!==1||n.closest(NOI18N))return;trAttrs(n);
+  const w=document.createTreeWalker(n,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:x=>x.nodeType===1&&x.matches(NOI18N)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  let c;while(c=w.nextNode()){if(c.nodeType===3)trText(c);else trAttrs(c)}
+}
+let i18nBusy=false;
+const i18nObs=new MutationObserver(ms=>{if(i18nBusy)return;i18nBusy=true;try{for(const m of ms){if(m.type==='characterData')i18nNode(m.target);else m.addedNodes.forEach(i18nNode)}}finally{i18nBusy=false}});
+function setLang(l){LANG=l;try{localStorage.setItem('aa_lang',l)}catch(e){}document.documentElement.lang=l;i18nBusy=true;try{i18nNode(document.body)}finally{i18nBusy=false}
+  document.querySelectorAll('.langBtn').forEach(b=>b.textContent=l==='th'?'EN':'ไทย');
+  if(typeof g!=='undefined'&&g&&$('playTab')&&!$('playTab').classList.contains('hide'))renderGame();
+  if(typeof renderAsk==='function')renderAsk();if(typeof P!=='undefined'&&P.s){P.gSig=null;pRender();pAsk(P.s)}
+  if($('cardsTab')&&!$('cardsTab').classList.contains('hide'))renderCards();}
+
+// ================= CARD TEXT (English from the cards, Thai translation) =================
+const CARD_INFO={
+dugtrio:['Tunnel For Three','Before my main move, I can warp to any space with exactly 2 racers on it.','ก่อนการเดินหลัก ฉันวาร์ปไปช่องที่มีนักแข่งอยู่พอดี 2 คนได้'],
+graveler:['Rock Slide','If I roll a 4 for my main move I also move everyone else back 1 space.','ถ้าฉันทอยได้ 4 ในการเดินหลัก นักแข่งคนอื่นทุกคนถอยหลัง 1 ช่องด้วย'],
+marowak:['Honor The Fallen','Before my race, I can pick a racer who lost a previous race and race with their powers.','ก่อนเริ่มเรซ ฉันเลือกนักแข่งที่แพ้ในเรซก่อนหน้า แล้วใช้พลังของเขาในเรซนี้ได้'],
+muk:['Sticky Hold','Other racers get -1 to their main move.','นักแข่งคนอื่นได้ −1 ในการเดินหลัก'],
+persian:['Cat Nap','When I roll for my main move, I can move double that number. If I do, I faint.','เมื่อทอยการเดินหลัก ฉันเดินเป็นสองเท่าได้ ถ้าทำแบบนั้น ฉันสลบ'],
+raichu:['Surge Surfer','I get +2 to my main move. When I start my turn alone in the lead I skip my main move.','ฉันได้ +2 ในการเดินหลัก ถ้าเริ่มเทิร์นโดยนำอยู่คนเดียว ฉันข้ามการเดินหลัก'],
+araquanid:['Sticky Web','The space that I am on counts as 2 spaces to other racers when moving.','ช่องที่ฉันยืนอยู่นับเป็น 2 ช่องสำหรับนักแข่งคนอื่นที่เดินผ่าน'],
+rattata:['Rat Tactics','When a racer ends their turn within 1 space of where they started, I move 2.','เมื่อนักแข่งคนไหนจบเทิร์นห่างจากจุดที่เริ่มเทิร์นไม่เกิน 1 ช่อง ฉันเดิน 2'],
+sandshrew:['Corner Cutter','While moving, I may skip 1 corner space per turn.','ระหว่างเดิน ฉันข้ามช่องหัวมุมได้ 1 ช่องต่อเทิร์น'],
+vulpix:['Snow Warning','When another racer rolls a 6 for their main move, I move 2 before they move.','เมื่อนักแข่งคนอื่นทอยได้ 6 ในการเดินหลัก ฉันเดิน 2 ก่อนเขา'],
+bewear:['Bear Hug','If I share a space with another racer they cannot leave it until I do.','ถ้าฉันอยู่ช่องเดียวกับนักแข่งคนอื่น เขาออกจากช่องนั้นไม่ได้จนกว่าฉันจะออกก่อน'],
+blacephalon:['Mind Blown','If any racer stops on my space, or I stop on theirs, I may send us both back to Start.','ถ้ามีนักแข่งหยุดในช่องของฉัน หรือฉันหยุดในช่องของเขา ฉันส่งเราทั้งคู่กลับไปจุดเริ่มได้'],
+bruxish:['Hypnotic Gaze','If another racer\'s main move would have them land on my space, they move that many spaces backwards instead.','ถ้าการเดินหลักของนักแข่งคนอื่นจะทำให้เขามาหยุดที่ช่องของฉัน เขาต้องถอยหลังเท่าจำนวนนั้นแทน'],
+buzzwole:['Syphon Energy','If an opponent is on the same space as me at the start of my turn, I may forfeit my main move to steal 1 point from them (only if they have at least 1 point to give).','ถ้ามีคู่แข่งอยู่ช่องเดียวกับฉันตอนเริ่มเทิร์น ฉันสละการเดินหลักเพื่อขโมย 1 แต้มจากเขาได้ (ถ้าเขามีแต้มอย่างน้อย 1)'],
+celesteela:['Extra Boost','When I roll a 1 or 2 for my main move, I can move 4 instead.','เมื่อฉันทอยได้ 1 หรือ 2 ในการเดินหลัก ฉันเดิน 4 แทนได้'],
+charjabug:['Taking Charge','When another racer rolls a 1 for their main move, they skip that move and I move 1.','เมื่อนักแข่งคนอื่นทอยได้ 1 ในการเดินหลัก เขาข้ามการเดินนั้น และฉันเดิน 1'],
+comfey:["Lei'd",'When a racer on my space moves, I can move to their new space.','เมื่อนักแข่งในช่องของฉันเดินออกไป ฉันตามไปช่องใหม่ของเขาได้'],
+cosmog:['Star Child','When another racer\'s ability happens, I move 1.','ทุกครั้งที่พลังของนักแข่งคนอื่นทำงาน ฉันเดิน 1'],
+crabominable:['Crab Brawl','Whenever a racer shares my space, I can shout DUEL! We roll our dice and whoever rolls highest moves 2. I win ties.','เมื่อมีนักแข่งอยู่ช่องเดียวกับฉัน ฉันประกาศ DUEL! ได้ ทอยเต๋าแข่งกัน ใครได้มากกว่าเดิน 2 ถ้าเสมอฉันชนะ'],
+cutiefly:['Shy Fly By','While moving, I skip spaces with other racers on them.','ระหว่างเดิน ฉันข้ามช่องที่มีนักแข่งคนอื่นอยู่ (ไม่นับเป็นก้าว)'],
+dhelmise:['Dragging Anchor','Before my main move, I get 1 point chip if I\'m alone in last place.','ก่อนการเดินหลัก ถ้าฉันอยู่อันดับสุดท้ายคนเดียว ฉันได้เหรียญแต้ม 1 เหรียญ'],
+drampa:['Bully Burner','Other racers can only cross the finish line by moving the exact amount they need. If they overshoot, they don\'t move.','นักแข่งคนอื่นข้ามเส้นชัยได้เฉพาะเมื่อเดินได้พอดีเป๊ะ ถ้าเกิน เขาไม่ได้เดินเลย'],
+exeggutor:['Towering Tree','If a racer is behind me, they must roll a 4 or higher for their main move to pass me. Otherwise they stop on my space.','ถ้ามีนักแข่งอยู่ข้างหลังฉัน เขาต้องทอยได้ 4 ขึ้นไปในการเดินหลักถึงจะแซงฉันได้ ไม่งั้นต้องหยุดที่ช่องของฉัน'],
+golisopod:['Emergency Exit','Before my race, I take 4 point chips. When I roll a 6 for my main move, instead of moving, I warp to the Start and lose 1 point chip.','ก่อนเริ่มเรซ ฉันรับเหรียญแต้ม 4 เหรียญ เมื่อทอยได้ 6 ในการเดินหลัก ฉันไม่เดิน แต่วาร์ปกลับจุดเริ่มและเสียเหรียญแต้ม 1 เหรียญ'],
+gumshoos:['Dice Deduction','If I can predict what another racer will roll for their main move, I may warp to the space where they end their turn.','ถ้าฉันทายถูกว่านักแข่งคนอื่นจะทอยได้เท่าไหร่ในการเดินหลัก ฉันวาร์ปไปช่องที่เขาจบเทิร์นได้'],
+guzzlord:['Interdimensional Hunger','When I stop on a space with exactly one other racer, they\'re eliminated from the race.','เมื่อฉันหยุดในช่องที่มีนักแข่งอีกพอดี 1 คน คนนั้นถูกคัดออกจากเรซ'],
+hakamoo:['Clanging Scales','Before my main move I may choose to send everyone 1 space away from me. I get +1 to my main move for each racer that moves forward.','ก่อนการเดินหลัก ฉันเลือกผลักทุกคนออกห่างจากฉัน 1 ช่องได้ ฉันได้ +1 ในการเดินหลักต่อนักแข่งแต่ละคนที่ถูกผลักไปข้างหน้า'],
+kartana:['Line Cutter','When anyone rolls a 1 for their main move, I go next in turn order.','เมื่อใครก็ตามทอยได้ 1 ในการเดินหลัก ฉันได้เล่นเป็นคนถัดไป'],
+komala:['Tripping Hazard','Any racer that passes me faints.','นักแข่งที่แซงฉันจะสลบ'],
+litten:['Fire Starter','I add +4 to my first main move.','ฉันได้ +4 ในการเดินหลักครั้งแรก'],
+lunala:['Lunar Prediction','At the start of my first turn, I predict which racer will win. If I\'m right the race ends immediately and I finish 2nd.','ตอนเริ่มเทิร์นแรก ฉันทายว่านักแข่งคนไหนจะชนะ ถ้าทายถูก เรซจบทันทีและฉันได้ที่ 2'],
+lurantis:['Lure My Prey','Before my main move, I can warp a racer to my space.','ก่อนการเดินหลัก ฉันวาร์ปนักแข่งหนึ่งคนมาที่ช่องของฉันได้'],
+magearna:['Gear Shift','Before my main move I may predict even or odd. If I am correct I get +3. If I am wrong I move backwards what I rolled.','ก่อนการเดินหลัก ฉันทายได้ว่าจะทอยได้เลขคู่หรือคี่ ถ้าถูกได้ +3 ถ้าผิด ฉันถอยหลังเท่าที่ทอยได้'],
+marshadow:['Shadow Boxing','If one racer is directly in front of me I may shout DUEL! We both roll our dice, if I roll higher, they faint. I win ties.','ถ้ามีนักแข่งหนึ่งคนอยู่ช่องตรงหน้าฉันพอดี ฉันประกาศ DUEL! ได้ ทอยเต๋าแข่งกัน ถ้าฉันได้มากกว่า เขาสลบ ถ้าเสมอฉันชนะ'],
+meltan:['Amass','If at any point all racers are on the same space, that is not the Start space, I immediately take first place.','ถ้าเมื่อไหร่ก็ตามนักแข่งทุกคนอยู่ช่องเดียวกันที่ไม่ใช่จุดเริ่ม ฉันได้ที่ 1 ทันที'],
+mimikyu:['Mimic You','I have the ability of the racer currently in the lead. If there\'s a tie I pick.','ฉันได้พลังของนักแข่งที่นำอยู่ตอนนั้น ถ้าเสมอกัน ฉันเลือกเอง'],
+minior:['Shields Down','I get -1 to my main move. If another racer lands on the same space as me, I instead get +1 to my main move for the rest of the race.','ฉันได้ −1 ในการเดินหลัก ถ้ามีนักแข่งคนอื่นมาหยุดช่องเดียวกับฉัน ฉันได้ +1 แทนไปจนจบเรซ'],
+morelull:['Sleep Spore','If any racer rolls a 3, they move that many spaces then faint. Including me.','ถ้าใครทอยได้ 3 เขาเดินตามนั้นแล้วสลบ รวมถึงตัวฉันด้วย'],
+mudsdale:['Double-barrel Kick','When I pass a racer, they move -2.','เมื่อฉันแซงนักแข่งคนไหน คนนั้นถอยหลัง 2'],
+naganadel:['Toxic Injection','Before my main move I declare a number. Everytime anyone rolls that number I move 1 space. This resets once it is my turn again.','ก่อนการเดินหลัก ฉันประกาศเลขหนึ่งตัว ทุกครั้งที่ใครทอยได้เลขนั้น ฉันเดิน 1 ช่อง รีเซ็ตเมื่อถึงเทิร์นฉันอีกครั้ง'],
+necrozma:['Prism Armor','Before my race, I can pick a racer who won a previous race and race with their powers.','ก่อนเริ่มเรซ ฉันเลือกนักแข่งที่ชนะในเรซก่อนหน้า แล้วใช้พลังของเขาในเรซนี้ได้'],
+nihilego:['Take Control','If I land on the same space as another racer, I may move instead of them for their next main move.','ถ้าฉันมาหยุดช่องเดียวกับนักแข่งคนอื่น ฉันเดินแทนเขาในการเดินหลักครั้งถัดไปของเขาได้'],
+oranguru:['Primate Wisdom','Anyone can reroll their main move once per turn. When another racer does it, move 1.','ทุกคนทอยการเดินหลักใหม่ได้ 1 ครั้งต่อเทิร์น เมื่อนักแข่งคนอื่นทอยใหม่ ฉันเดิน 1'],
+baileoricorio:['Partnered Dancing','If I am not in first I may roll my dice alongside other racers. If we roll the same number we both move.','ถ้าฉันไม่ได้อยู่ที่ 1 ฉันทอยพร้อมกับนักแข่งคนอื่นได้ ถ้าได้เลขเดียวกัน เราเดินทั้งคู่'],
+pauoricorio:['Synchronized Dance','I can skip rolling for my main move and swap spaces with another racer instead.','ฉันข้ามการทอยในการเดินหลัก แล้วสลับช่องกับนักแข่งคนอื่นแทนได้'],
+pompomoricorio:['Cheerful Dance','Before my main move, I can make the racer(s) in last place move 2. If I do, I move 1.','ก่อนการเดินหลัก ฉันให้นักแข่งที่อยู่อันดับสุดท้ายเดิน 2 ได้ ถ้าทำ ฉันเดิน 1'],
+sensuoricorio:['Exchange Dancing','Before my first move I choose another racer. If they roll an even number for their main move I move instead. If I roll an odd number for my main move they move instead.','ก่อนการเดินครั้งแรก ฉันเลือกนักแข่งหนึ่งคน ถ้าเขาทอยได้เลขคู่ในการเดินหลัก ฉันเดินแทน ถ้าฉันทอยได้เลขคี่ในการเดินหลัก เขาเดินแทน'],
+palossand:['Sandy Vortex','Before my main move, all racers move 1 space towards me. Each other racer on my space gives me +1 to my main move.','ก่อนการเดินหลัก นักแข่งทุกคนเดินเข้าหาฉัน 1 ช่อง นักแข่งแต่ละคนในช่องของฉันให้ฉัน +1 ในการเดินหลัก'],
+passimian:['Handoff','Once per turn I may give my main move to another racer. If I do I immediately get another main move.','เทิร์นละครั้ง ฉันยกการเดินหลักให้นักแข่งคนอื่นได้ ถ้าทำ ฉันได้การเดินหลักเพิ่มทันที'],
+pheramosa:['Cruel Spike','When anyone stops on a space with exactly one other racer, I move 2.','เมื่อใครก็ตามหยุดในช่องที่มีนักแข่งอีกพอดี 1 คน ฉันเดิน 2'],
+popplio:['Water Starter','I add +4 to my first main move.','ฉันได้ +4 ในการเดินหลักครั้งแรก'],
+pyukumuku:['Innards Out','If I faint I choose another player that also faints.','ถ้าฉันสลบ ฉันเลือกผู้เล่นอีกคนให้สลบด้วย'],
+rockruff:['Puppy Positivity','Everyone on my space gets +1 to their main move, including me.','ทุกคนในช่องของฉันได้ +1 ในการเดินหลัก รวมถึงตัวฉัน'],
+rowlet:['Grass Starter','I add +4 to my first main move.','ฉันได้ +4 ในการเดินหลักครั้งแรก'],
+salazzle:['Corrosive Reroll','I can reroll my main move up to two times.','ฉันทอยการเดินหลักใหม่ได้สูงสุด 2 ครั้ง'],
+silvally:['RKS System','Before my race, draw 3 new racers from the deck and pick one. I have its powers.','ก่อนเริ่มเรซ จั่วนักแข่งใหม่ 3 ใบจากกอง แล้วเลือก 1 ใบ ฉันได้พลังของใบนั้น'],
+solgaleo:['Solar Prediction','I can predict what number I\'ll roll for my main move. If I\'m right, I take another turn after this one.','ฉันทายได้ว่าจะทอยได้เลขอะไรในการเดินหลัก ถ้าถูก ฉันได้เล่นอีกเทิร์นต่อจากนี้'],
+stakataka:['Get Blocked','If anyone is on the space behind me at the start of their turn, they miss their main move.','ถ้ามีใครอยู่ช่องข้างหลังฉันพอดีตอนเริ่มเทิร์นของเขา เขาเสียการเดินหลัก'],
+tapubulu:["Ula'Ula Guardian","If I am racing on Ula'ula Uproar add +6 to my first main move.","ถ้าฉันแข่งที่ Ula'ula Uproar ได้ +6 ในการเดินหลักครั้งแรก"],
+tapufini:['Poni Guardian','If I am racing on Poni Pass add +6 to my first main move.','ถ้าฉันแข่งที่ Poni Pass ได้ +6 ในการเดินหลักครั้งแรก'],
+tapukoko:['Melemele Guardian','If I am racing on Melemele Mile add +6 to my first main move.','ถ้าฉันแข่งที่ Melemele Mile ได้ +6 ในการเดินหลักครั้งแรก'],
+tapulele:['Akala Guardian','If I am racing on Akala Adventure add +6 to my first main move.','ถ้าฉันแข่งที่ Akala Adventure ได้ +6 ในการเดินหลักครั้งแรก'],
+togedemaru:["Tuck n' Roll",'If I land on a space with an arrow on it I move twice what it says.','ถ้าฉันหยุดบนช่องลูกศร ฉันเดินเป็นสองเท่าของที่ลูกศรบอก'],
+toucannon:['Beak Blast','If I roll a 5 or greater for my main move I may choose an opponent to faint.','ถ้าฉันทอยได้ 5 ขึ้นไปในการเดินหลัก ฉันเลือกคู่แข่งหนึ่งคนให้สลบได้'],
+toxapex:['Baneful Bunker','No one can ever be on my same space, besides the Start. Whenever that would happen, put the racer on the space behind me instead.','ไม่มีใครอยู่ช่องเดียวกับฉันได้ ยกเว้นจุดเริ่ม ถ้าจะเกิดขึ้น ให้นักแข่งคนนั้นไปอยู่ช่องข้างหลังฉันแทน'],
+tsareena:['Royal Demand','If another racer is ahead of me I can make them reroll their main move once per turn. I can only do this once until it is my turn again.','ถ้ามีนักแข่งนำหน้าฉัน ฉันสั่งให้เขาทอยการเดินหลักใหม่ได้ 1 ครั้งต่อเทิร์น ใช้ได้ครั้งเดียวจนกว่าจะถึงเทิร์นของฉันอีกครั้ง'],
+turtonator:['Shell Trap','I faint any racer that stops on my space, or when I stop on theirs.','ฉันทำให้นักแข่งที่หยุดในช่องของฉันสลบ หรือเมื่อฉันไปหยุดในช่องของเขา'],
+wishiwashi:['Schooling','When I start my turn before the fourth corner of the track, I get +3 to my main move. On or after that corner, I get -1.','เมื่อเริ่มเทิร์นก่อนถึงหัวมุมที่ 4 ของสนาม ฉันได้ +3 ในการเดินหลัก ตั้งแต่หัวมุมนั้นเป็นต้นไป ฉันได้ −1'],
+xurkitree:['Exposed Circuits','If I am in last place after my main move I may declare a colour space. These spaces are now faint spaces until I am no longer in last.','ถ้าฉันอยู่อันดับสุดท้ายหลังการเดินหลัก ฉันประกาศสีช่องได้ ช่องสีนั้นกลายเป็นช่องสลบจนกว่าฉันจะพ้นอันดับสุดท้าย'],
+zeraora:['Thunderclap','I can skip rolling for my main move and move 5 instead.','ฉันข้ามการทอยในการเดินหลัก แล้วเดิน 5 แทนได้'],
+};
+function cardText(name,both){const i=CARD_INFO[keyOf(name)];if(!i)return '';
+  return `<div class="ctext" data-noi18n><b>${esc(i[0])}</b><div>${esc(LANG==='th'?i[2]:i[1])}</div>${both&&LANG==='th'?`<div class="cten">${esc(i[1])}</div>`:''}</div>`}
+
+let cards=[];          // {name, url}
+let players=[];        // names
+let first=null;        // index of first picker
+let st=null;           // draft state
+
+// ---------- setup ----------
+function renderNameInputs(){
+  const n=+$('pc').value, box=$('names'), old=[...box.querySelectorAll('input')].map(i=>i.value);
+  box.innerHTML='';
+  for(let i=0;i<n;i++){
+    const inp=document.createElement('input');inp.type='text';
+    inp.value=old[i]||('Player '+(i+1));inp.oninput=syncPlayers;box.append(inp);
+  }
+  syncPlayers();
+}
+function syncPlayers(){
+  setTimeout(sync,0);
+  players=[...$('names').querySelectorAll('input')].map((i,k)=>i.value.trim()||('Player '+(k+1)));
+  const sel=$('firstSel'),cur=sel.value;
+  sel.innerHTML='<option value="">—</option>'+players.map((p,i)=>`<option value="${i}">${esc(p)}</option>`).join('');
+  if(cur!==''&&+cur<players.length){sel.value=cur}else{first=null}
+  updateStart();
+}
+function updateStart(){
+  const need=4*players.length, ok=cards.length>=need && first!==null;
+  $('startBtn').disabled=!ok;
+  $('startHint').textContent= cards.length<need ? `Need at least ${need} cards for ${players.length} players (loaded ${cards.length}).`
+    : first===null ? 'Roll off or choose who picks first.' : `${players[first]} picks first.`;
+}
+$('pc').onchange=renderNameInputs;
+$('firstSel').onchange=e=>{first=e.target.value===''?null:+e.target.value;$('rollOut').innerHTML='';updateStart()};
+$('files').onchange=e=>{
+  cards.forEach(c=>URL.revokeObjectURL(c.url));
+  cards=[...e.target.files].filter(f=>f.type.startsWith('image/'))
+    .map(f=>({name:f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim(),url:URL.createObjectURL(f),file:f}))
+    .sort((a,b)=>a.name.localeCompare(b.name));NET.ver.c++;
+  $('loaded').textContent=cards.length+' cards loaded.';$('tabCards').disabled=!cards.length;
+  updateStart();
+};
+$('rollBtn').onclick=()=>{
+  // roll for everyone; reroll tied players at the top until one leader
+  let contenders=players.map((_,i)=>i), log=[];
+  while(true){
+    const rolls=contenders.map(i=>({i,r:1+Math.floor(Math.random()*6)}));
+    log.push(rolls);
+    const max=Math.max(...rolls.map(x=>x.r));
+    const top=rolls.filter(x=>x.r===max).map(x=>x.i);
+    if(top.length===1){first=top[0];break}
+    contenders=top;
+  }
+  $('rollOut').innerHTML=log.map((rolls,k)=>`<div class="muted">${k?'Tie, reroll:':'Rolls:'}</div><div class="dice">`+
+    rolls.map(x=>`<div class="die"><b>${x.r}</b>${esc(players[x.i])}</div>`).join('')+'</div>').join('')+
+    `<p><b>${esc(players[first])}</b> picks first.</p>`;
+  $('firstSel').value=first;updateStart();
+};
+
+// ---------- draft ----------
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function snake(start,n){ // each player picks twice: start..clockwise, then back
+  const fwd=[...Array(n)].map((_,k)=>(start+k)%n);
+  return fwd.concat(fwd.slice().reverse());
+}
+function startDraft(){
+  const n=players.length, deck=shuffle(cards.map((_,i)=>i));
+  st={round:1,deck,pool:deck.slice(0,2*n),rest:deck.slice(2*n),
+      order:snake(first,n),turn:0,teams:players.map(()=>[]),taken:{},history:[]};
+  $('setup').classList.add('hide');$('results').classList.add('hide');$('draft').classList.remove('hide');$('sizeBox').classList.remove('hide');
+  render();
+}
+function nextRound(){
+  const n=players.length;
+  st.round=2;st.pool=st.rest.slice(0,2*n);st.rest=st.rest.slice(2*n);
+  st.order=snake((first+1)%n,n);st.turn=0;st.taken={};
+}
+function pick(ci){
+  if(st.taken[ci]!==undefined)return;
+  const p=st.order[st.turn];
+  st.history.push(JSON.stringify({round:st.round,pool:st.pool,rest:st.rest,order:st.order,turn:st.turn,teams:st.teams,taken:st.taken}));
+  st.teams[p].push(ci);st.taken[ci]=p;st.turn++;
+  if(st.turn>=st.order.length){
+    if(st.round===1){nextRound()}else{return finish()}
+  }
+  render();
+}
+$('undoBtn').onclick=()=>{
+  if(!st.history.length)return;
+  Object.assign(st,JSON.parse(st.history.pop()));
+  if(g){return} // draft is locked once the game has started
+  $('tabPlay').disabled=true;$('results').classList.add('hide');$('draft').classList.remove('hide');render();
+};
+$('randomBtn').onclick=()=>{
+  const free=st.pool.filter(ci=>st.taken[ci]===undefined);
+  if(free.length)pick(free[Math.floor(Math.random()*free.length)]);
+};
+$('size').oninput=e=>document.documentElement.style.setProperty('--cw',e.target.value+'px');
+$('restartBtn').onclick=()=>{ if(confirmInline('restartBtn')) backToSetup() };
+$('restart2').onclick=backToSetup;
+function backToSetup(){st=null;g=null;$('tabPlay').disabled=true;$('tabPlay').title='Finish the draft first';$('sizeBox').classList.add('hide');$('draft').classList.add('hide');$('results').classList.add('hide');$('setup').classList.remove('hide');document.body.classList.remove('share');toggleShareBtns()}
+// two-click confirm (no browser dialogs)
+function confirmInline(id){
+  const b=$(id);
+  if(b.dataset.armed){delete b.dataset.armed;b.textContent='Start over';return true}
+  b.dataset.armed=1;b.textContent='Click again to confirm';
+  setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent='Start over'}},3000);
+  return false;
+}
+
+function render(){
+  const p=st.order[st.turn];
+  $('banner').innerHTML=`<span>${esc(players[p])}</span>, pick a racer!`;
+  $('roundInfo').textContent=`Draft ${st.round} of 2 · pick ${st.turn+1} of ${st.order.length} · snake order:`;
+  $('order').innerHTML=st.order.map((pi,k)=>`<span class="chip ${k<st.turn?'done':k===st.turn?'now':''}">${esc(players[pi])}</span>`).join('');
+  $('pool').innerHTML='';
+  st.pool.forEach(ci=>{
+    const c=cards[ci],d=document.createElement('div'),t=st.taken[ci];
+    d.className='card'+(t!==undefined?' taken':'');
+    d.innerHTML=`<img src="${c.url}" alt=""><div class="nm">${esc(c.name)}</div>`+(t!==undefined?`<div class="who">${esc(players[t])}</div>`:'');
+    if(t===undefined)d.onclick=()=>pick(ci);
+    $('pool').append(d);
+  });
+  renderTeams($('teams'),p);sync();
+}
+function renderTeams(box,active){
+  box.innerHTML=players.map((name,i)=>{
+    const mine=st.teams[i];
+    const slots=[0,1,2,3].map(k=>mine[k]!==undefined
+      ?`<figure><img src="${cards[mine[k]].url}" alt=""><figcaption>${esc(cards[mine[k]].name)}</figcaption></figure>`
+      :'<div class="slot"></div>').join('');
+    return `<div class="panel team" style="${i===active?'outline:3px solid var(--accent)':''}"><h3>${esc(name)}</h3><div class="mini">${slots}</div></div>`;
+  }).join('');
+}
+function finish(){
+  setTimeout(sync,0);
+  $('tabPlay').disabled=false;$('tabPlay').title='';
+  $('draft').classList.add('hide');$('results').classList.remove('hide');
+  renderTeams($('finalTeams'),-1);
+  $('uploadList').value=players.map((name,i)=>name+': '+st.teams[i].map(ci=>cards[ci].name).join(', ')).join('\n')
+    +'\n\nAll tokens needed ('+players.length*4+'):\n'+st.teams.flat().map(ci=>cards[ci].name).sort().join('\n');
+}
+$('copyBtn').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('uploadList').value);$('copied').textContent='Copied!'}
+  catch(e){$('uploadList').select();$('copied').textContent='Press ⌘C to copy.'}
+};
+
+// ---------- share mode ----------
+function toggleShareBtns(){const s=document.body.classList.contains('share');$('shareBtn').classList.toggle('hide',s);$('unshareBtn').classList.toggle('hide',!s)}
+$('shareBtn').onclick=()=>{document.body.classList.add('share');toggleShareBtns()};
+$('unshareBtn').onclick=()=>{document.body.classList.remove('share');toggleShareBtns()};
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// ================= GAME =================
+const COLORS=['#ff6b6b','#4dabf7','#ffd43b','#69db7c','#da77f2','#ffa94d'];
+const DIE=['⚀','⚁','⚂','⚃','⚄','⚅'];
+const POINTS=[[3,1],[4,2],[4,2],[5,3]]; // [1st, 2nd] for races 1-4
+let g=null, boards=[], tokFiles={};
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+
+function startGame(){
+  if(g)return showTab('play');
+  g={race:1,used:players.map(()=>[]),lineup:players.map(()=>null),revealed:false,
+     tokens:[],start:first,turn:0,scores:players.map(()=>0),log:[],boardIdx:0};
+  showTab('play');
+}
+function showTab(t){
+  const tabs={draft:'draftTab',play:'playTab',cards:'cardsTab',tracks:'tracksTab'},btn={draft:'tabDraft',play:'tabPlay',cards:'tabCards',tracks:'tabTracks'};
+  for(const k in tabs){$(tabs[k]).classList.toggle('hide',k!==t);$(btn[k]).classList.toggle('on',k===t)}
+  $('sizeBox').classList.toggle('hide',t!=='draft'||!st);
+  if(t==='play')renderGame();
+  if(t==='cards')renderCards();
+  if(t==='tracks')renderTracks();
+}
+$('tabTracks').onclick=()=>showTab('tracks');
+$('tabDraft').onclick=()=>showTab('draft');
+$('tabPlay').onclick=startGame;
+function turnOrder(){const n=players.length;return [...Array(n)].map((_,k)=>(g.start+k)%n)}
+function cardFor(ci){return cards[ci]}
+function tokenUrl(ci){return (tokFiles[norm(cards[ci].name)]||cards[ci]).url}
+
+function renderGame(){
+  const n=players.length;
+  $('raceTitle').textContent=g.race<=4?`Race ${g.race} of 4`:'Game over';
+  // board
+  $('boardSel').innerHTML=boards.map((b,i)=>`<option value="${i}">${esc(b.name)}</option>`).join('');
+  if(boards.length){$('boardSel').value=g.boardIdx;$('boardImg').src=boards[g.boardIdx].url;$('boardImg').classList.remove('hide');$('boardEmpty').classList.add('hide');$('raceBoardName').textContent=boards[g.boardIdx].name}
+  else{$('raceBoardName').textContent=''}
+  // pick rows
+  $('pickPanel').classList.toggle('hide',g.revealed||g.race>4);
+  if(!g.revealed){
+    $('pickRows').innerHTML=players.map((p,i)=>{
+      const opts=st.teams[i].filter(ci=>!g.used[i].includes(ci));
+      const head=`<div class="lrow"><span class="pn" style="--pc:${COLORS[i]}"><span class="dot"></span>${esc(p)}</span>`;
+      if(g.lineup[i]!=null&&g.editing!==i) return head+`<span style="flex:1;color:var(--pick);font-weight:700">✓ Ready</span><button data-edit="${i}">Change</button></div>`;
+      return head+`<select data-p="${i}"><option value="">— pick —</option>`+
+        opts.map(ci=>`<option value="${ci}" ${g.lineup[i]===ci?'selected':''}>${esc(cards[ci].name)}</option>`).join('')+'</select></div>';
+    }).join('');
+    $('pickRows').querySelectorAll('select').forEach(s=>s.onchange=e=>{g.lineup[+s.dataset.p]=s.value===''?null:+s.value;g.editing=null;renderGame()});
+    $('pickRows').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{g.editing=+b.dataset.edit;renderGame()});
+  }
+  // lineup strip (only after reveal, so picks stay secret)
+  $('lineup').innerHTML=g.revealed?players.map((p,i)=>{
+    const ci=g.lineup[i];if(ci==null)return'';
+    return `<figure style="--pc:${COLORS[i]};border-top:4px solid ${COLORS[i]}" data-ci="${ci}"><img src="${cards[ci].url}" alt=""><figcaption><b>${esc(p)}</b>${esc(cards[ci].name)}${cardText(cards[ci].name)}${NOTES[cards[ci].name]?`<div class="lnote">📝 ${esc(NOTES[cards[ci].name])}</div>`:''}</figcaption></figure>`;
+  }).join(''):(g.race<=4?'<div class="muted">Racers are hidden until everyone has picked and you press Reveal.</div>':'');
+  $('lineup').querySelectorAll('figure').forEach(f=>f.onclick=()=>zoom(cards[+f.dataset.ci].url));
+  // turn
+  const ord=turnOrder();
+  $('turnOrder').innerHTML=ord.map((pi,k)=>`<span class="chip ${k===g.turn?'now':''}" style="${k===g.turn?'':'border-left:5px solid '+COLORS[pi]}">${esc(players[pi])}</span>`).join('');
+  $('startSel').innerHTML=players.map((p,i)=>`<option value="${i}">${esc(p)}</option>`).join('');$('startSel').value=g.start;
+  // scores
+  const pts=POINTS[g.race-1];
+  $('scoreNote').innerHTML=(pts?`<b>Race ${g.race} scoring:</b> 🥇 1st place = <b>${pts[0]}</b> pts · 🥈 2nd place = <b>${pts[1]}</b> pts · ⚡ each Z Crystal space landed on = <b>+1</b>`:'<b>Game over.</b> Highest total wins; a tie is a shared win.')+
+    '<table><tr><th>Race</th><th>1st</th><th>2nd</th></tr>'+POINTS.map((r,k)=>`<tr class="${k===g.race-1?'cur':''}"><td>${k+1}</td><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table>';
+  $('scores').innerHTML=players.map((p,i)=>`<div class="score" style="--pc:${COLORS[i]}"><span class="pn"><span class="dot"></span>${esc(p)}</span><button data-d="-1" data-p="${i}">−</button><b>${g.scores[i]}</b><button data-d="1" data-p="${i}">+</button>`+
+    (pts&&g.revealed?`<div class="aw"><button data-d="${pts[0]}" data-p="${i}" data-why="1st place">🥇 1st +${pts[0]}</button><button data-d="${pts[1]}" data-p="${i}" data-why="2nd place">🥈 2nd +${pts[1]}</button><button data-d="1" data-p="${i}" data-why="Z Crystal">⚡ Z +1</button></div>`:'')+'</div>').join('');
+  $('scores').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.p,d=+b.dataset.d;g.scores[i]+=d;
+    if(b.dataset.why)g.log.push(B(`${esc(players[i])} +${d} (${b.dataset.why})`,`${esc(players[i])} +${d} (${b.dataset.why})`));renderGame()});
+  if(g.race>4){
+    const best=Math.max(...g.scores),win=players.filter((_,i)=>g.scores[i]===best);
+    $('lineup').innerHTML=`<div class="banner">🏆 ${win.map(esc).join(' &amp; ')} win${win.length>1?'':'s'} with ${best} points!</div>`;
+  }
+  $('rollLog').innerHTML=g.log.slice(-8).reverse().map(l=>`<div>${lg(l)}</div>`).join('');
+  $('endRaceBtn').disabled=!g.revealed;
+  const T=curTrack(),ct=g.revealed?curToken():null;
+  $('controlBtn').textContent=CONTROL?'🛠 Control mode: ON':'🛠 Control mode: OFF';$('undoGameBtn').classList.toggle('hide',!CONTROL);$('undoGameBtn').disabled=!UNDO.length;
+  $('trackInfo').textContent=!boards.length?'':T?`Automatic movement on (${T.spaces.length} spaces mapped). Turn on Control mode to move tokens by hand.`:`This board (${boards[g.boardIdx]?boards[g.boardIdx].name:'?'}) has no track mapped yet, so tokens move by hand. Map it on the Tracks tab.`;
+  $('rollDieBtn').textContent=T&&ct&&ct.faint?'Stand up (skip move)':'Roll';
+  $('rollDieBtn').disabled=BUSY||!!(T&&g.revealed&&(g.raceOver||!ct||ct.place));$('nextTurnBtn').disabled=BUSY;
+  if(T)$('scores').querySelectorAll('[data-why="1st place"],[data-why="2nd place"],[data-why="Z Crystal"]').forEach(b=>b.remove());
+  layoutTokens();renderTokens();sync();
+}
+function dropToken(t){ // snap a hand-moved token onto the nearest space
+  const T=curTrack();if(!T)return;const i=nearestSpace(t.x,t.y);t.pos=i;t.trail=[];
+  if(isFinish(T,i)&&!t.place)finishRacer(t);else glog(B(`✋ ${tName(t)} moved by hand to space ${i}`,`✋ ย้าย ${tNameTh(t)} ด้วยมือไปช่อง ${i}`));
+  renderGame();
+}
+function renderTokens(){
+  const L=$('tokLayer');L.innerHTML='';
+  g.tokens.forEach((t,k)=>{
+    if(t.out)return;
+    const d=document.createElement('div');d.className='tok'+(t.faint?' faint':'');
+    d.style.left=t.x+'%';d.style.top=t.y+'%';d.style.setProperty('--pc',COLORS[t.p]);
+    d.innerHTML=`<img src="${tokenUrl(t.ci)}" alt="" draggable="false"><span>${esc(players[t.p])}</span>`;
+    if(t.place)d.querySelector('span').classList.add('place'),d.querySelector('span').textContent=(t.place===1?'🥇 ':t.place===2?'🥈 ':'🏁 ')+players[t.p];
+    if(curTrack()&&!CONTROL){d.style.cursor='default';L.append(d);return}
+    d.ondblclick=()=>{snapshot();t.faint=!t.faint;d.classList.toggle('faint',t.faint);sync()};
+    d.onpointerdown=e=>{
+      e.preventDefault();d.setPointerCapture(e.pointerId);d.classList.add('drag');if(curTrack())snapshot();
+      const r=$('boardWrap').getBoundingClientRect();
+      d.onpointermove=ev=>{t.x=Math.min(100,Math.max(0,(ev.clientX-r.left)/r.width*100));t.y=Math.min(100,Math.max(0,(ev.clientY-r.top)/r.height*100));d.style.left=t.x+'%';d.style.top=t.y+'%';sync()};
+      d.onpointerup=()=>{d.classList.remove('drag');d.onpointermove=null;d.onpointerup=null;dropToken(t)};
+    };
+    L.append(d);
+  });
+}
+$('revealBtn').onclick=()=>{
+  if(g.lineup.some(x=>x==null)){$('revealBtn').textContent='Everyone needs a racer first';setTimeout(()=>$('revealBtn').textContent='Reveal all & place on board',1800);return}
+  g.revealed=true;g.turn=0;
+  g.tokens=g.lineup.map((ci,p)=>({ci,p,x:8+p*7,y:10,faint:false,pos:0}));g.raceOver=false;UNDO=[];layoutTokens();
+  g.log.push(B(`<b>Race ${g.race}</b> begins`,`<b>เรซที่ ${g.race}</b> เริ่มแล้ว`));g.xurk=null;g.firstOut=null;
+  renderGame();(async()=>{if(SCRIPT&&curTrack()){BUSY=true;try{await raceSetup();await flushCosmog()}catch(e){console.error(e)}finally{BUSY=false}}await turnStart()})();
+};
+$('randPickBtn').onclick=()=>{
+  players.forEach((_,i)=>{if(g.lineup[i]==null){const o=st.teams[i].filter(ci=>!g.used[i].includes(ci));g.lineup[i]=o[Math.floor(Math.random()*o.length)]}});
+  renderGame();
+};
+$('nextTurnBtn').onclick=()=>nextTurn();
+$('controlBtn').onclick=()=>{CONTROL=!CONTROL;renderGame()};
+$('undoGameBtn').onclick=()=>undo();
+$('scriptBtn').onclick=()=>{SCRIPT=!SCRIPT;$('scriptBtn').textContent=SCRIPT?'✨ Powers: auto':'✨ Powers: manual';glog(SCRIPT?B('✨ Scripted powers turned on','✨ เปิดพลังอัตโนมัติแล้ว'):B('✋ Scripted powers turned off: play them by hand','✋ ปิดพลังอัตโนมัติ: เล่นพลังเอง'));renderGame()};
+$('startSel').onchange=e=>{g.start=+e.target.value;g.turn=0;renderGame()};
+$('rollDieBtn').onclick=()=>doRoll();
+async function doRoll(){
+  const b=$('rollDieBtn');if(b.disabled||!g||BUSY||ASK)return;
+  const auto=!!(curTrack()&&g.revealed);let t=null;
+  const fail=e=>{console.error(e);glog(B('⚠ A power hit an error: '+esc(e.message),'⚠ พลังทำงานผิดพลาด: '+esc(e.message)))};
+  if(auto){t=curToken();if(!t||t.place||g.raceOver)return;if(t.faint)return standUp();snapshot();BUSY=true;renderGame();g.chain=0;g.cosmogQ=[];
+    let done=false;
+    try{
+      if(await missesMain(t)){t.mainMoves=(t.mainMoves||0)+1;await flushCosmog();done=true}
+      else if(await beforeMain(t)==='done'){await flushCosmog();done=true}
+      else await gumshoosGuess(t);
+    }catch(e){fail(e);done=true}
+    if(done){BUSY=false;layoutTokens();renderGame();return}
+  }
+  b.disabled=true;let final=d6();const who=players[turnOrder()[g.turn]];
+  await new Promise(done=>{let k=0;const iv=setInterval(()=>{$('dieFace').textContent=DIE[Math.floor(Math.random()*6)];if(++k>=10){clearInterval(iv);done()}},60)});
+  $('dieFace').textContent=DIE[final-1];b.disabled=false;
+  g.log.push(B(`${esc(who)} rolled <b>${final}</b>`,`${esc(who)} ทอยได้ <b>${final}</b>`));g.die={face:final,n:(g.die?g.die.n:0)+1};
+  if(!auto){$('rollLog').innerHTML=g.log.slice(-8).reverse().map(l=>`<div>${lg(l)}</div>`).join('');sync();return}
+  try{sync();await mainMove(t,final);await flushCosmog()}catch(e){fail(e)}
+  finally{BUSY=false;layoutTokens();renderGame()}
+}
+$('endRaceBtn').onclick=()=>{
+  const b=$('endRaceBtn');
+  if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Click again to end race';setTimeout(()=>{delete b.dataset.armed;b.textContent='End race'},3000);return}
+  delete b.dataset.armed;b.textContent='End race';
+  g.lineup.forEach((ci,i)=>g.used[i].push(ci));
+  if(g.tokens.length)(g.hist=g.hist||[]).push(g.tokens.map(t=>({ci:t.ci,place:t.place||0})));
+  g.log.push(B(`<b>Race ${g.race}</b> ended`,`<b>เรซที่ ${g.race}</b> จบแล้ว`));
+  if(curTrack()&&g.tokens.length){if(g.firstOut!=null){g.start=g.firstOut;glog(B(`${esc(players[g.start])} was eliminated first, so they go first next race`,`${esc(players[g.start])} ถูกคัดออกคนแรก เลยได้เริ่มก่อนในเรซหน้า`))}else{g.start=farthestBehind();glog(B(`${esc(players[g.start])} was farthest behind, so they go first next race`,`${esc(players[g.start])} อยู่ท้ายสุด เลยได้เริ่มก่อนในเรซหน้า`))}}
+  g.race++;g.revealed=false;g.raceOver=false;g.cutIn=null;g.resume=null;g.xurk=null;g.firstOut=null;g.lineup=players.map(()=>null);g.tokens=[];g.turn=0;UNDO=[];
+  if(boards.length>1&&g.race<=4)g.boardIdx=Math.min(boards.length-1,g.race-1);
+  renderGame();
+};
+$('boardFiles').onchange=e=>{
+  boards.forEach(b=>URL.revokeObjectURL(b.url));
+  boards=[...e.target.files].filter(f=>f.type.startsWith('image/'))
+    .map(f=>({name:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(f),file:f})).sort(boardSort);NET.ver.b++;
+  g.boardIdx=Math.min(boards.length-1,Math.max(0,g.race-1));renderGame();
+};
+$('boardSel').onchange=e=>{g.boardIdx=+e.target.value;renderGame()};
+$('tokFiles').onchange=e=>{setTimeout(sync,0);
+  Object.values(tokFiles).forEach(u=>URL.revokeObjectURL(u.url));tokFiles={};NET.ver.t++;
+  [...e.target.files].filter(f=>f.type.startsWith('image/')).forEach(f=>tokFiles[norm(f.name.replace(/\.[^.]+$/,''))]={url:URL.createObjectURL(f),file:f});
+  const drafted=st.teams.flat(),miss=drafted.filter(ci=>!tokFiles[norm(cards[ci].name)]).map(ci=>cards[ci].name);
+  $('tokInfo').textContent=miss.length?`${drafted.length-miss.length}/${drafted.length} racers matched. Using card art for: ${miss.join(', ')}.`:`All ${drafted.length} drafted racers matched a token file.`;
+  renderTokens();
+};
+$('tokSize').oninput=e=>document.documentElement.style.setProperty('--tk',e.target.value+'px');
+$('lineSize').oninput=e=>document.documentElement.style.setProperty('--lw',e.target.value+'px');
+function zoom(url){$('zoom').innerHTML=`<img src="${url}" alt="">`;$('zoom').classList.remove('hide')}
+$('zoom').onclick=()=>$('zoom').classList.add('hide');
+$('playBtn').onclick=startGame;
+
+// ================= ONLINE (peer-to-peer via PeerJS) =================
+const NET={peer:null,conns:[],code:null,ver:{c:0,b:0,t:0},timer:null};
+const PEERJS_SRC='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+const qs=new URLSearchParams(location.search);
+function peerOpts(){ // ?peerhost=host:port lets you use your own PeerJS server
+  const h=qs.get('peerhost');if(!h)return {debug:1};
+  const [host,port]=h.split(':');return {host,port:+port||443,path:'/',secure:location.protocol==='https:'&&!/^(localhost|127\.)/.test(host),debug:1};
+}
+function loadPeer(){
+  return new Promise((ok,bad)=>{if(window.Peer)return ok();const sc=document.createElement('script');sc.src=qs.get('peerlib')||PEERJS_SRC;
+    sc.onload=ok;sc.onerror=()=>bad(new Error('Could not load the online library. Check your internet connection.'));document.head.append(sc);});
+}
+const randCode=()=>[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+
+// ---------- HOST ----------
+function toggleRoom(){$('roomPanel').classList.toggle('hide');renderRoom()}
+function renderRoom(){
+  const b=$('roomBody');if(!b)return;
+  if(!NET.peer){
+    b.innerHTML=`<p class="muted" style="font-size:14px">Let friends join from their own browser: they pick their racers secretly, roll on their turn and move their own token. No download needed for them.</p>
+      ${location.protocol==='file:'?'<p style="font-size:13px;color:#ffb4b4">You opened this page from a file on your Mac. It still works, but send friends your GitHub Pages link plus the room code.</p>':''}
+      <button class="primary" id="startRoomBtn">Start online room</button>`;
+    $('startRoomBtn').onclick=startRoom;return;
+  }
+  if(!NET.code){b.innerHTML='<p class="muted">Connecting…</p>';return}
+  const link=location.protocol==='file:'?'':location.origin+location.pathname+'?join='+NET.code;
+  const seated=NET.conns.filter(c=>c.open);
+  b.innerHTML=`<div style="font-size:14px">Room code</div><div class="banner" style="font-size:34px;letter-spacing:4px;margin:2px 0 8px">${NET.code}</div>
+    ${link?`<input type="text" readonly id="roomLink" value="${esc(link)}"><p><button id="copyLinkBtn">Copy invite link</button> <span id="linkMsg" class="muted"></span></p>`:'<p class="muted" style="font-size:13px">Friends open your GitHub Pages link, tap “Join a game” and enter this code.</p>'}
+    <h3>Connected (${seated.length})</h3>
+    ${seated.length?seated.map(c=>`<div>• ${esc(c.pname||'Someone')} → <b>${c.seat!=null?esc(players[c.seat]||'?'):'choosing a seat…'}</b></div>`).join(''):'<div class="muted">Nobody yet.</div>'}
+    <p class="muted" style="font-size:12px">Keep this tab open: your browser is the game server. You can still do everything yourself.</p>`;
+  if(link)$('copyLinkBtn').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('linkMsg').textContent='Copied!'}catch(e){$('roomLink').select();$('linkMsg').textContent='Press ⌘C'}};
+}
+async function startRoom(){
+  try{await loadPeer()}catch(e){$('roomBody').innerHTML=`<p style="color:#ffb4b4">${esc(e.message)}</p>`;return}
+  const code=randCode();
+  NET.peer=new Peer('alolan-athlete-'+code,peerOpts());renderRoom();
+  NET.peer.on('open',()=>{NET.code=code;renderRoom();$('roomBtn').textContent='🌐 Room '+code});
+  NET.peer.on('error',e=>{
+    if(e.type==='unavailable-id'){NET.peer.destroy();NET.peer=null;return startRoom()}
+    if(e.type==='peer-unavailable')return;
+    $('roomBody').insertAdjacentHTML('beforeend',`<p style="color:#ffb4b4;font-size:13px">Connection problem: ${esc(e.type||e.message)}</p>`);
+  });
+  NET.peer.on('disconnected',()=>{try{NET.peer.reconnect()}catch(e){}});
+  NET.peer.on('connection',c=>{
+    c.seat=null;
+    c.on('open',()=>{NET.conns.push(c);sendState(c);renderRoom()});
+    c.on('data',d=>onPlayerMsg(c,d));
+    c.on('close',()=>{NET.conns=NET.conns.filter(x=>x!==c);renderRoom();sync()});
+  });
+}
+function phase(){if(g)return'game';if(st&&!$('results').classList.contains('hide'))return'results';if(st)return'draft';return'setup'}
+function stateFor(c){
+  const s={t:'state',phase:phase(),players,ver:NET.ver,names:cards.map(x=>x.name),notes:NOTES,
+    seats:NET.conns.filter(x=>x.seat!=null&&x.open).map(x=>x.seat),you:c.seat};
+  if(st)s.draft={round:st.round,pool:st.pool,order:st.order,turn:st.turn,teams:st.teams,taken:st.taken};
+  if(g)s.game={race:g.race,used:g.used,revealed:g.revealed,ready:g.lineup.map(x=>x!=null),
+    lineup:g.revealed?g.lineup:null,mine:c.seat!=null?g.lineup[c.seat]:null,tokens:g.tokens,start:g.start,turn:g.turn,
+    scores:g.scores,log:g.log.slice(-8),auto:!!curTrack(),ask:ASK?{id:ASK.id,p:ASK.p,q:ASK.q,opts:ASK.opts}:null,raceOver:!!g.raceOver,busy:BUSY,boardIdx:boards.length?g.boardIdx:null,boardName:boards.length?boards[g.boardIdx].name:'',die:g.die||null,
+    hasTok:st?Object.fromEntries(st.teams.flat().map(ci=>[ci,!!tokFiles[norm(cards[ci].name)]])):{}};
+  return s;
+}
+function sendState(c){try{if(c.open)c.send(stateFor(c))}catch(e){}}
+function sync(){ // coalesce rapid changes (e.g. dragging) into ~20 updates/second
+  if(!NET.peer||NET.timer)return;
+  NET.timer=setTimeout(()=>{NET.timer=null;NET.conns.forEach(sendState)},50);
+}
+async function serveImg(c,key){
+  const [kind,ver,idx]=key.split('_');let o=null;
+  if(kind==='c'&&+ver===NET.ver.c)o=cards[+idx];
+  if(kind==='b'&&+ver===NET.ver.b)o=boards[+idx];
+  if(kind==='t'&&+ver===NET.ver.t&&cards[+idx])o=tokFiles[norm(cards[+idx].name)]||cards[+idx];
+  if(!o)return;
+  if(!o.file){if(o.src)try{c.send({t:'img',key,url:new URL(o.src,location.href).href})}catch(e){}return}
+  const buf=await o.file.arrayBuffer();try{c.send({t:'img',key,buf,mime:o.file.type||'image/png'})}catch(e){}
+}
+function onPlayerMsg(c,m){
+  if(!m||typeof m!=='object')return;
+  const seat=c.seat, myTurnGame=()=>g&&seat!=null&&turnOrder()[g.turn]===seat;
+  switch(m.t){
+    case 'hello':c.pname=String(m.name||'').slice(0,30);renderRoom();break;
+    case 'seat':{
+      const s=+m.seat;if(!(s>=0&&s<players.length))break;
+      if(NET.conns.some(x=>x!==c&&x.seat===s&&x.open))break;
+      c.seat=s;renderRoom();NET.conns.forEach(sendState);return;}
+    case 'img':serveImg(c,String(m.key));return;
+    case 'draftPick':
+      if(st&&!g&&seat!=null&&st.turn<st.order.length&&st.order[st.turn]===seat&&st.pool.includes(m.ci)&&st.taken[m.ci]===undefined)pick(m.ci);break;
+    case 'racePick':
+      if(g&&!g.revealed&&seat!=null&&st.teams[seat].includes(m.ci)&&!g.used[seat].includes(m.ci)){g.lineup[seat]=m.ci;renderGame()}break;
+    case 'move':{const t=g&&g.tokens[m.k];if(t&&t.p===seat&&!BUSY){if(m.drop&&curTrack())snapshot();t.x=Math.min(100,Math.max(0,+m.x));t.y=Math.min(100,Math.max(0,+m.y));if(m.drop&&curTrack())dropToken(t);else renderTokens()}break}
+    case 'faint':{const t=g&&g.tokens[m.k];if(t&&t.p===seat){snapshot();t.faint=!t.faint;renderGame()}break}
+    case 'roll':if(myTurnGame()&&g.revealed&&!BUSY)doRoll();return;
+    case 'endTurn':if(myTurnGame())nextTurn();return;
+    case 'answer':if(ASK&&m.id===ASK.id&&seat===ASK.p)answerAsk(+m.i);return;
+    case 'score':{
+      if(!g||seat==null||g.race>4)break;const pts=POINTS[g.race-1],d=+m.d;
+      const why={1:'+1',[-1]:'−1'};const ok=[1,-1,pts[0],pts[1]].includes(d);if(!ok)break;
+      g.scores[seat]+=d;
+      if(m.why==='1st'||m.why==='2nd'||m.why==='z')g.log.push(B(`${esc(players[seat])} +${d} (${m.why==='z'?'Z Crystal':m.why+' place'})`,`${esc(players[seat])} +${d} (${m.why==='z'?'Z Crystal':'ที่ '+m.why})`));
+      else g.log.push(B(`${esc(players[seat])} ${d>0?'+':'−'}1 point (adjusted)`,`${esc(players[seat])} ${d>0?'+':'−'}1 แต้ม (แก้คะแนน)`));
+      renderGame();return;}
+  }
+  sync();
+}
+
+// ---------- PLAYER ----------
+const P={peer:null,conn:null,s:null,seat:null,imgs:{},pending:{},dragging:false,lastDie:0,name:''};
+const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+function pImg(key){
+  if(P.imgs[key])return P.imgs[key];
+  if(!P.pending[key]&&P.conn&&P.conn.open){P.pending[key]=1;P.conn.send({t:'img',key})}
+  return BLANK;
+}
+const cKey=ci=>`c_${P.s.ver.c}_${ci}`, tKey=ci=>P.s.game&&P.s.game.hasTok[ci]?`t_${P.s.ver.t}_${ci}`:cKey(ci), bKey=i=>`b_${P.s.ver.b}_${i}`;
+function pSend(m){if(P.conn&&P.conn.open)P.conn.send(m)}
+function startPlayer(){
+  document.body.classList.add('player');
+  $('pApp').classList.remove('hide');
+  document.querySelector('body>header').classList.add('hide');document.querySelector('body>main').classList.add('hide');
+  $('pSize').oninput=e=>document.documentElement.style.setProperty('--lw',e.target.value+'px');
+  const saved=(()=>{try{return localStorage.getItem('aa_name')||''}catch(e){return''}})();
+  $('pMain').innerHTML=`<div class="panel" style="max-width:460px;margin:30px auto">
+    <h2 style="margin-top:0">Join a game</h2>
+    <p><label>Room code<br><input type="text" id="jCode" value="${esc((qs.get('join')||'').toUpperCase())}" maxlength="5" style="width:160px;font-size:22px;letter-spacing:3px;text-transform:uppercase"></label></p>
+    <p><label>Your name<br><input type="text" id="jName" value="${esc(saved)}" maxlength="30" style="width:240px"></label></p>
+    <button class="primary" id="jBtn">Join</button> <span id="jMsg" class="muted"></span></div>`;
+  $('jBtn').onclick=joinRoom;
+}
+async function joinRoom(){
+  const code=$('jCode').value.trim().toUpperCase();P.name=$('jName').value.trim()||'Player';
+  try{localStorage.setItem('aa_name',P.name)}catch(e){}
+  if(code.length<5){$('jMsg').textContent='Enter the 5-letter code.';return}
+  $('jMsg').textContent='Connecting…';$('jBtn').disabled=true;
+  try{await loadPeer()}catch(e){$('jMsg').textContent=e.message;$('jBtn').disabled=false;return}
+  P.peer=new Peer(peerOpts());
+  P.peer.on('error',e=>{$('jMsg')&&($('jMsg').textContent=e.type==='peer-unavailable'?'Room not found. Check the code, and that the host still has the page open.':'Connection problem: '+(e.type||e.message));$('jBtn')&&($('jBtn').disabled=false)});
+  P.peer.on('open',()=>{
+    const c=P.peer.connect('alolan-athlete-'+code,{reliable:true});P.conn=c;
+    c.on('open',()=>{c.send({t:'hello',name:P.name})});
+    c.on('data',onHostMsg);
+    c.on('close',()=>{$('pMain').insertAdjacentHTML('afterbegin','<div class="panel" style="border:2px solid #ff6b6b">Disconnected from the host. Reload this page to rejoin.</div>')});
+  });
+}
+function onHostMsg(m){
+  if(m.t==='img'){P.imgs[m.key]=m.url||URL.createObjectURL(new Blob([m.buf],{type:m.mime}));pRender();return}
+  if(m.t==='state'){P.s=m;P.seat=m.you;pRender();pAsk(m)}
+}
+function pAsk(s){
+  let b=$('pAsk');if(!b){b=document.createElement('div');b.id='pAsk';$('pApp').append(b)}
+  const a=s.game&&s.game.ask;if(!a){b.innerHTML='';b.classList.add('hide');return}
+  b.classList.remove('hide');
+  if(a.p!==P.seat){b.innerHTML=`<div class="panel" style="margin:0">${T('Waiting for '+esc(s.players[a.p])+' to choose…','รอ '+esc(s.players[a.p])+' เลือก…')}</div>`;b.dataset.id='';return}
+  if(b.dataset.id===a.id+LANG&&b.innerHTML)return;b.dataset.id=a.id+LANG;
+  b.innerHTML=`<div class="panel" style="margin:0;border:2px solid var(--accent)"><h3 style="margin-top:0">${esc(lg(a.q))}</h3><div class="row">${a.opts.map((o,i)=>`<button class="primary" data-a="${i}">${esc(lg(o))}</button>`).join('')}</div></div>`;
+  b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{b.querySelectorAll('button').forEach(y=>y.disabled=true);pSend({t:'answer',id:a.id,i:+x.dataset.a})});
+}
+let pRaf=null;function pRender(){if(pRaf)return;pRaf=requestAnimationFrame(()=>{pRaf=null;pDraw()})}
+function pDraw(){
+  const s=P.s;if(!s)return;const M=$('pMain');
+  $('pWho').innerHTML=P.seat!=null?`You are <b style="color:${COLORS[P.seat]}">${esc(s.players[P.seat])}</b>`:'';
+  if(P.seat==null){
+    M.innerHTML=`<div class="panel" style="max-width:560px;margin:30px auto"><h2 style="margin-top:0">Which player are you?</h2>
+      <div class="seatBtns">${s.players.map((p,i)=>`<button data-seat="${i}" ${s.seats.includes(i)?'disabled':''} style="border-left:6px solid ${COLORS[i]}">${esc(p)}${s.seats.includes(i)?' (taken)':''}</button>`).join('')}</div>
+      <p class="muted" style="font-size:13px">Don't see your name? Ask the host to set the player names first.</p></div>`;
+    M.querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>pSend({t:'seat',seat:+b.dataset.seat}));return;
+  }
+  const me=P.seat;
+  $('pTabs').classList.remove('hide');
+  if(P.tab==='cards')return pCards(s);
+  P.gSig=null;
+  if(s.phase==='setup'){M.innerHTML='<div class="panel"><div class="banner">Waiting for the host to start the draft…</div></div>';return}
+  if(s.phase==='draft'||s.phase==='results'){
+    const d=s.draft,cur=d.turn<d.order.length?d.order[d.turn]:null,mine=s.phase==='draft'&&cur===me;
+    M.innerHTML=(s.phase==='draft'?`<div class="panel"><div class="banner">${mine?'<span>Your pick!</span> Tap a racer.':`Waiting for <span>${esc(s.players[cur])}</span> to pick…`}</div>
+      <div class="muted">Draft ${d.round} of 2 · pick ${d.turn+1} of ${d.order.length}</div>
+      <div class="order">${d.order.map((pi,k)=>`<span class="chip ${k<d.turn?'done':k===d.turn?'now':''}">${esc(s.players[pi])}</span>`).join('')}</div></div>
+      <div class="grid">${d.pool.map(ci=>{const t=d.taken[ci];return `<div class="card pcard ${t!==undefined?'taken':''} ${mine?'':'off'}" data-ci="${ci}"><img src="${pImg(cKey(ci))}" alt=""><div class="nm">${esc(s.names[ci])}</div>${t!==undefined?`<div class="who">${esc(s.players[t])}</div>`:''}</div>`}).join('')}</div>`
+      :'<div class="panel"><div class="banner">Draft complete! 🏁</div><p class="muted">Waiting for the host to start the game…</p></div>')+
+      `<h2>Teams</h2><div class="teams">${s.players.map((p,i)=>`<div class="panel team" style="${i===me?'outline:3px solid '+COLORS[i]:''}"><h3>${esc(p)}${i===me?' (you)':''}</h3><div class="mini">${[0,1,2,3].map(k=>d.teams[i][k]!==undefined?`<figure><img src="${pImg(cKey(d.teams[i][k]))}" alt=""><figcaption>${esc(s.names[d.teams[i][k]])}</figcaption></figure>`:'<div class="slot"></div>').join('')}</div></div>`).join('')}</div>`;
+    if(mine)M.querySelectorAll('.pcard:not(.taken)').forEach(el=>el.onclick=()=>pSend({t:'draftPick',ci:+el.dataset.ci}));
+    M.querySelectorAll('.card img,.mini img').forEach(im=>im.onclick=e=>{if(!mine){e.stopPropagation();zoom(im.src)}});
+    return;
+  }
+  // ----- game -----
+  const G=s.game,ord=[...Array(s.players.length)].map((_,k)=>(G.start+k)%s.players.length),curP=ord[G.turn],myTurn=curP===me&&G.race<=4;
+  const pts=POINTS[G.race-1];
+  if(P.dragging){pSide(s,G,ord,curP,myTurn,pts);return}
+  const unused=s.draft.teams[me].filter(ci=>!G.used[me].includes(ci));
+  M.innerHTML=`<div class="gwrap"><div>
+      <div class="lineup">${G.revealed&&G.lineup?G.lineup.map((ci,i)=>`<figure style="border-top:4px solid ${COLORS[i]}" data-z="${cKey(ci)}"><img src="${pImg(cKey(ci))}" alt=""><figcaption><b>${esc(s.players[i])}${i===me?' (you)':''}</b>${esc(s.names[ci])}${cardText(s.names[ci])}${(s.notes||{})[s.names[ci]]?`<div class="lnote">📝 ${esc(s.notes[s.names[ci]])}</div>`:''}</figcaption></figure>`).join('')
+        :G.race>4?'':`<div class="panel" style="width:100%"><h3>${G.mine==null?'Choose your racer for Race '+G.race:'You picked '+esc(s.names[G.mine])+'. Tap another to change.'}</h3>
+          <div class="grid" style="--cw:var(--lw,150px)">${unused.map(ci=>`<div class="card pcard" data-pick="${ci}" style="${G.mine===ci?'outline:4px solid var(--pick)':''}"><img src="${pImg(cKey(ci))}" alt=""><div class="nm">${esc(s.names[ci])}</div></div>`).join('')}</div>
+          <div class="rdy">${s.players.map((p,i)=>`<span class="chip" style="border-left:5px solid ${COLORS[i]}">${esc(p)}: ${G.ready[i]?'✓ ready':'choosing…'}</span>`).join('')}</div>
+          <p class="muted" style="font-size:13px">Nobody else can see your pick until the host reveals everyone.</p></div>`}</div>
+      <div id="pBoard" style="position:relative;background:#0b1720;border-radius:12px;overflow:hidden;user-select:none;touch-action:none;min-height:200px">
+        ${G.boardIdx!=null?`<img src="${pImg(bKey(G.boardIdx))}" style="width:100%;display:block;pointer-events:none" alt="">`:'<div class="muted" style="padding:50px;text-align:center">Waiting for the host to load the board…</div>'}
+        <div id="pTok"></div></div>
+      <p class="muted" style="font-size:13px">Drag your own token to move it. Double-click it to faint or recover.</p>
+    </div><div class="side" id="pSide"></div></div>`;
+  M.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>pSend({t:'racePick',ci:+el.dataset.pick}));
+  M.querySelectorAll('[data-z]').forEach(el=>el.onclick=()=>zoom(P.imgs[el.dataset.z]||BLANK));
+  pTokens(s,G);pSide(s,G,ord,curP,myTurn,pts);
+}
+function pTokens(s,G){
+  const L=$('pTok');if(!L)return;L.innerHTML='';
+  G.tokens.forEach((t,k)=>{
+    if(t.out)return;
+    const d=document.createElement('div');d.className='tok'+(t.faint?' faint':'')+(t.p===P.seat?' mytok':'');
+    d.style.left=t.x+'%';d.style.top=t.y+'%';d.style.setProperty('--pc',COLORS[t.p]);
+    d.innerHTML=`<img src="${pImg(tKey(t.ci))}" alt="" draggable="false"><span class="${t.place?'place':''}">${t.place?(t.place===1?'🥇 ':t.place===2?'🥈 ':'🏁 '):''}${esc(s.players[t.p])}</span>`;
+    if(t.p===P.seat){
+      d.ondblclick=()=>pSend({t:'faint',k});
+      d.onpointerdown=e=>{
+        e.preventDefault();d.setPointerCapture(e.pointerId);d.classList.add('drag');P.dragging=true;
+        const r=$('pBoard').getBoundingClientRect();let last=0;
+        d.onpointermove=ev=>{const x=Math.min(100,Math.max(0,(ev.clientX-r.left)/r.width*100)),y=Math.min(100,Math.max(0,(ev.clientY-r.top)/r.height*100));
+          d.style.left=x+'%';d.style.top=y+'%';const now=Date.now();if(now-last>50){last=now;pSend({t:'move',k,x,y})}d._x=x;d._y=y};
+        d.onpointerup=()=>{d.classList.remove('drag');d.onpointermove=null;d.onpointerup=null;P.dragging=false;if(d._x!=null)pSend({t:'move',k,x:d._x,y:d._y,drop:true});pRender()};
+      };
+    } else d.style.cursor='default';
+    L.append(d);
+  });
+}
+function pSide(s,G,ord,curP,myTurn,pts){
+  const S=$('pSide');if(!S)return;const myTok=G.tokens.find(t=>t.p===P.seat);
+  S.innerHTML=`<div class="panel"><div class="banner" style="font-size:22px;margin:0">${G.race<=4?`Race ${G.race} of 4`:'Game over'}</div><div class="muted">${esc(G.boardName||'')}</div></div>
+    <div class="panel"><h3>Turn</h3><div class="order">${ord.map((pi,k)=>`<span class="chip ${k===G.turn?'now':''}" style="${k===G.turn?'':'border-left:5px solid '+COLORS[pi]}">${esc(s.players[pi])}</span>`).join('')}</div>
+      ${myTurn&&G.revealed?'<p style="margin:8px 0 0;font-weight:700;color:var(--accent)">It\'s your turn!</p>':''}</div>
+    <div class="panel" style="text-align:center"><h3 style="text-align:left">D6</h3><div class="bigdie" id="pDie">${G.die?DIE[G.die.face-1]:'⚀'}</div>
+      <button class="primary" id="pRoll" ${myTurn&&G.revealed&&!G.busy&&!G.raceOver&&!(G.auto&&myTok&&myTok.place)?'':'disabled'} style="font-size:18px;padding:10px 26px">${G.auto&&myTok&&myTok.faint?'Stand up (skip move)':'Roll'}</button>
+      <button id="pEnd" ${myTurn&&G.revealed?'':'disabled'}>End my turn</button>
+      <div class="muted" style="text-align:left;margin-top:8px;font-size:13px">${G.log.slice().reverse().map(l=>`<div>${lg(l)}</div>`).join('')}</div></div>
+    <div class="panel"><h3>Points</h3><div class="rules-note">${pts?`<b>Race ${G.race}:</b> 🥇 1st = <b>${pts[0]}</b> · 🥈 2nd = <b>${pts[1]}</b> · ⚡ Z Crystal = <b>+1</b>`:'<b>Final scores</b>'}</div>
+      ${s.players.map((p,i)=>`<div class="score" style="--pc:${COLORS[i]}"><span class="pn"><span class="dot"></span>${esc(p)}${i===P.seat?' (you)':''}</span>`+
+        (i===P.seat&&pts?`<button data-sd="-1">−</button><b>${G.scores[i]}</b><button data-sd="1">+</button>`+
+          (G.revealed&&!G.auto?`<div class="aw"><button data-sd="${pts[0]}" data-why="1st">🥇 1st +${pts[0]}</button><button data-sd="${pts[1]}" data-why="2nd">🥈 2nd +${pts[1]}</button><button data-sd="1" data-why="z">⚡ Z +1</button></div>`:'')
+        :`<b>${G.scores[i]}</b>`)+`</div>`).join('')}
+      <p class="muted" style="font-size:12px;margin:6px 0 0">You can change only your own score. Every change shows in the log.</p></div>`;
+  const r=$('pRoll');if(r)r.onclick=()=>{r.disabled=true;pSend({t:'roll'})};
+  S.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{b.disabled=true;pSend({t:'score',d:+b.dataset.sd,why:b.dataset.why||''})});
+  const e=$('pEnd');if(e)e.onclick=()=>{e.disabled=true;pSend({t:'endTurn'})};
+  if(G.die&&G.die.n!==P.lastDie){ // animate a new roll
+    const first=P.lastDie===0;P.lastDie=G.die.n;if(!first){let k=0;const f=G.die.face;const iv=setInterval(()=>{const el=$('pDie');if(!el)return clearInterval(iv);
+      el.textContent=++k>=8?DIE[f-1]:DIE[Math.floor(Math.random()*6)];if(k>=8)clearInterval(iv)},50)}
+  }
+}
+P.tab='game';
+$('pTabGame').onclick=()=>{P.tab='game';$('pTabGame').classList.add('on');$('pTabCards').classList.remove('on');pRender()};
+$('pTabCards').onclick=()=>{P.tab='cards';$('pTabCards').classList.add('on');$('pTabGame').classList.remove('on');P.gSig=null;pRender()};
+function pCards(s){
+  const G=s.game,S={teams:s.draft?s.draft.teams:null,used:G?G.used:null,lineup:G&&G.revealed?G.lineup:null,players:s.players,notes:s.notes||{}};
+  const M=$('pMain');
+  if(!$('pgGrid')){
+    M.innerHTML=`<div class="panel row"><input type="text" id="pgSearch" placeholder="Search name or note…" style="width:220px"><select id="pgFilter"></select><label class="muted">Size <input type="range" id="pgSize" min="120" max="360" value="190"></label><span id="pgCount" class="muted"></span></div><div class="ggrid" id="pgGrid"></div>`;
+    $('pgSearch').oninput=()=>{P.gSig=null;pCards(P.s)};$('pgFilter').onchange=()=>{P.gSig=null;pCards(P.s)};
+    $('pgSize').oninput=e=>document.documentElement.style.setProperty('--gw',e.target.value+'px');
+    $('pgFilter').innerHTML=galleryFilterOptions(S);
+  }
+  const sig=JSON.stringify([S.teams,S.used,S.lineup,S.notes,s.ver.c,$('pgFilter').value,$('pgSearch').value,Object.keys(P.imgs).length]);
+  if(sig===P.gSig)return;P.gSig=sig;
+  const list=galleryList(S,s.names,$('pgFilter').value,$('pgSearch').value);
+  $('pgCount').textContent=`${list.length} of ${s.names.length} cards`;
+  $('pgGrid').innerHTML=list.map(ci=>{const st2=cardStatus(ci,S),n=s.names[ci],note=S.notes[n];
+    return `<figure class="gcard"><img src="${pImg(cKey(ci))}" alt="" data-z="${cKey(ci)}"><figcaption><b>${esc(n)}</b><div>${badge(st2,S)}</div>${cardText(n,true)}${note?`<div class="gnote">📝 ${esc(note)}</div>`:''}</figcaption></figure>`}).join('');
+  $('pgGrid').querySelectorAll('[data-z]').forEach(im=>im.onclick=()=>zoom(P.imgs[im.dataset.z]||BLANK));
+}
+if(qs.has('join')||qs.has('play'))startPlayer();
+
+$('roomBtn').onclick=toggleRoom;
+// ================= HOSTED IMAGES (from the GitHub site) =================
+// Put images in folders next to index.html: cards/, tokens/, boards/  (file name = racer name)
+async function listHosted(folder){
+  const base=location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
+  const variants=[folder,folder[0].toUpperCase()+folder.slice(1),folder.toUpperCase()]; // cards, Cards, CARDS
+  // 1) optional assets.json manifest  2) GitHub API folder listing
+  if(!listHosted.man){listHosted.man=fetch(base+'assets.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)}
+  const man=await listHosted.man;
+  if(man){const k=Object.keys(man).find(k=>k.toLowerCase()===folder);if(k&&Array.isArray(man[k]))return man[k].map(n=>({name:n,src:base+k+'/'+encodeURIComponent(n)}))}
+  const m=location.hostname.match(/^([^.]+)\.github\.io$/i);if(!m)return [];
+  const repo=location.pathname.split('/').filter(Boolean)[0];
+  const root=repo?`https://api.github.com/repos/${m[1]}/${repo}/contents/`:`https://api.github.com/repos/${m[1]}/${m[1]}.github.io/contents/`;
+  try{
+    const r=await fetch(root);if(!r.ok)return [];
+    const dir=(await r.json()).find(x=>x.type==='dir'&&x.name.toLowerCase()===folder); // any capitalization
+    if(!dir)return [];
+    const r2=await fetch(root+encodeURIComponent(dir.name));if(!r2.ok)return [];
+    return (await r2.json()).filter(x=>x.type==='file'&&/\.(png|jpe?g|webp|gif)$/i.test(x.name)).map(x=>({name:x.name,src:base+encodeURIComponent(dir.name)+'/'+encodeURIComponent(x.name)}));
+  }catch(e){return []}
+}
+const stripExt=n=>n.replace(/\.[^.]+$/,'');
+const RACE_ORDER=['melemele','akala','ulaula','poni']; // island order from the rules
+function boardRank(n){const k=norm(n);const i=RACE_ORDER.findIndex(r=>k.includes(r));return i<0?99:i}
+function boardSort(p,q){return boardRank(p.name)-boardRank(q.name)||p.name.localeCompare(q.name,undefined,{numeric:true})}
+async function loadHosted(){
+  if(!/^https?:$/.test(location.protocol)||qs.has('join')||qs.has('play'))return;
+  const info=$('hostedInfo');info.textContent='Looking for images on this site…';
+  const [c,t,b]=await Promise.all(['cards','tokens','boards'].map(listHosted));
+  if(c.length&&!cards.length){
+    cards=c.map(x=>({name:stripExt(x.name).replace(/[_]+/g,' ').trim(),url:x.src,src:x.src,file:null})).sort((a,b)=>a.name.localeCompare(b.name));
+    NET.ver.c++;$('loaded').textContent=cards.length+' cards loaded from the site.';updateStart();
+  }
+  if(t.length){tokFiles={};t.forEach(x=>tokFiles[norm(stripExt(x.name))]={url:x.src,src:x.src,file:null});NET.ver.t++}
+  if(b.length){boards=b.sort(boardSort).map(x=>({name:stripExt(x.name),url:x.src,src:x.src,file:null}));NET.ver.b++}
+  info.textContent=c.length||t.length||b.length?`From this site: ${c.length} cards, ${t.length} tokens, ${b.length} boards. You can still pick files manually to override.`:'';
+  $('tabCards').disabled=!cards.length;
+}
+
+// ================= CARDS TAB (gallery + notes) =================
+let NOTES={};try{NOTES=JSON.parse(localStorage.getItem('aa_notes')||'{}')}catch(e){}
+function saveNotes(){try{localStorage.setItem('aa_notes',JSON.stringify(NOTES))}catch(e){}}
+function cardStatus(ci,S){ // S: {teams,used,lineup,players}
+  let owner=-1;if(S.teams)S.teams.forEach((t,i)=>{if(t.includes(ci))owner=i});
+  const used=owner>=0&&S.used&&S.used[owner].includes(ci), racing=S.lineup&&S.lineup.includes(ci);
+  return {owner,used,racing};
+}
+function galleryFilterOptions(S,cur){
+  return `<option value="all">All cards</option><option value="drafted">Drafted</option><option value="racing">In this race</option><option value="noted">With notes</option>`+
+    (S.teams?S.players.map((p,i)=>`<option value="p${i}">${esc(p)}'s team</option>`).join(''):'');
+}
+function galleryList(S,names,filter,q){
+  q=(q||'').toLowerCase();
+  return names.map((n,ci)=>ci).filter(ci=>{
+    const s=cardStatus(ci,S);const n=names[ci];
+    const ci2=CARD_INFO[keyOf(n)]||[];if(q&&!n.toLowerCase().includes(q)&&!(NOTESsrc(S)[n]||'').toLowerCase().includes(q)&&!ci2.join(' ').toLowerCase().includes(q))return false;
+    if(filter==='drafted')return s.owner>=0; if(filter==='racing')return s.racing; if(filter==='noted')return !!(NOTESsrc(S)[n]||'').trim();
+    if(filter&&filter[0]==='p')return s.owner===+filter.slice(1);
+    return true;
+  });
+}
+function NOTESsrc(S){return S.notes||NOTES}
+function badge(s,S){
+  return (s.owner>=0?`<span class="chip" style="border-left:5px solid ${COLORS[s.owner]};font-size:12px">${esc(S.players[s.owner])}</span>`:'')+
+    (s.racing?'<span class="chip now" style="font-size:12px">racing</span>':'')+(s.used&&!s.racing?'<span class="chip done" style="font-size:12px">used</span>':'');
+}
+function hostS(){return {teams:st?st.teams:null,used:g?g.used:null,lineup:g&&g.revealed?g.lineup:null,players,notes:NOTES}}
+function renderCards(){
+  const S=hostS(),f=$('gFilter'),cur=f.value||'all';
+  f.innerHTML=galleryFilterOptions(S);f.value=[...f.options].some(o=>o.value===cur)?cur:'all';
+  const list=galleryList(S,cards.map(c=>c.name),f.value,$('gSearch').value);
+  $('gCount').textContent=`${list.length} of ${cards.length} cards`;
+  $('gGrid').innerHTML=list.map(ci=>{const c=cards[ci],s=cardStatus(ci,S);
+    return `<figure class="gcard"><img src="${c.url}" alt="" loading="lazy" data-z="${ci}"><figcaption><b>${esc(c.name)}</b><div>${badge(s,S)}</div>${cardText(c.name,true)}
+      <textarea data-n="${esc(c.name)}" placeholder="Notes… (e.g. copied Komala's ability)">${esc(NOTES[c.name]||'')}</textarea></figcaption></figure>`}).join('');
+  $('gGrid').querySelectorAll('[data-z]').forEach(im=>im.onclick=()=>zoom(cards[+im.dataset.z].url));
+  $('gGrid').querySelectorAll('textarea').forEach(ta=>ta.oninput=()=>{const n=ta.dataset.n;if(ta.value.trim())NOTES[n]=ta.value;else delete NOTES[n];saveNotes();sync()});
+}
+$('gSearch').oninput=renderCards;$('gFilter').onchange=renderCards;
+$('gSize').oninput=e=>document.documentElement.style.setProperty('--gw',e.target.value+'px');
+$('tabCards').onclick=()=>showTab('cards');
+
+loadHosted();loadSiteTracks();
+// ================= PHASE 2: SCRIPTED POWERS (all 70 racers) =================
+// Order (rulebook): main move, then board effects, then the active player's power, then other players' powers clockwise.
+let SCRIPT=true;
+const d6=()=>(window.__rolls&&window.__rolls.length)?window.__rolls.shift():1+Math.floor(Math.random()*6); // __rolls: test hook only
+const ALIAS={oricoriopau:'pauoricorio',oricoriobaile:'baileoricorio',oricoriopompom:'pompomoricorio',oricoriosensu:'sensuoricorio'};
+const keyOf=name=>{const k=norm(name);return ALIAS[k]||k};
+const rn=t=>keyOf(cards[t.ci].name);
+// a racer "has" a power if it is its own card, Mimikyu copied it this turn, or Silvally / Marowak / Necrozma borrowed it for the race.
+// Eliminated racers keep their powers (house ruling); finished racers lose them (rulebook).
+const has=(t,n)=>SCRIPT&&t&&!t.place&&(rn(t)===n||t.mimic===n||t.borrow===n);
+const live=()=>g.tokens.filter(t=>!t.place&&!t.out);
+function seqFromActive(){const ord=turnOrder(),n=ord.length;return [...Array(n)].map((_,k)=>ord[(g.turn+k)%n]).map(p=>g.tokens.find(t=>t.p===p)).filter(Boolean)}
+function holders(n){return seqFromActive().filter(t=>has(t,n))}
+function othersOf(t){return seqFromActive().filter(o=>o!==t&&!o.place&&!o.out)}
+function sharing(t){return g.tokens.filter(o=>o!==t&&!o.place&&!o.out&&o.pos===t.pos)}
+const who=t=>`${players[t.p]}'s ${cards[t.ci].name}`;
+const cardByKey=k=>cards.find(c=>keyOf(c.name)===k);
+// distance (in spaces) to the finish, for ahead / behind / lead / last on forked tracks
+function distMap(T){if(T._dist)return T._dist;const n=T.spaces.length,d=Array(n).fill(1e9),q=[finishIndex(T)];d[q[0]]=0;
+  while(q.length){const i=q.shift();for(let j=0;j<n;j++)if(nextsOf(T,j).includes(i)&&d[j]>d[i]+1){d[j]=d[i]+1;q.push(j)}}
+  Object.defineProperty(T,'_dist',{value:d,enumerable:false,configurable:true});return d}
+const distOf=t=>t.place?-1:distMap(curTrack())[t.pos];
+function leaders(){const L=live();if(!L.length)return [];const m=Math.min(...L.map(distOf));return L.filter(t=>distOf(t)===m)}
+function lasts(){const L=live();if(!L.length)return [];const m=Math.max(...L.map(distOf));return L.filter(t=>distOf(t)===m)}
+function cornerMap(T){if(T._cor)return T._cor;const n=T.spaces.length,c=Array(n).fill(null),q=[0];c[0]=0;
+  while(q.length){const i=q.shift();for(const j of nextsOf(T,i))if(c[j]==null){c[j]=c[i]+(T.spaces[j].corner?1:0);q.push(j)}}
+  Object.defineProperty(T,'_cor',{value:c,enumerable:false,configurable:true});return c}
+// ---- Cosmog: moves 1 whenever another racer's power happens (queued, run after the current power finishes)
+function pw(t,msg){if(msg)glog(typeof msg==='string'?'✨ '+msg:B('✨ '+msg.en,'✨ '+msg.th));for(const c of holders('cosmog'))if(c!==t)(g.cosmogQ=g.cosmogQ||[]).push(c.p)}
+async function flushCosmog(){let k=0;while(g.cosmogQ&&g.cosmogQ.length&&k++<20){const p=g.cosmogQ.shift(),c=g.tokens.find(t=>t.p===p);
+  if(c&&has(c,'cosmog')&&!c.out){glog(B(`✨ Star Child: ${tName(c)} moves 1`,`✨ Star Child: ${tNameTh(c)} เดิน 1`));await moveRacer(c,1,'power')}}g.cosmogQ=[]}
+// ---- any roll of the die (main moves and duels): Naganadel watches for its number
+async function onAnyRoll(roller,v){for(const n of holders('naganadel'))if(n.nagaNum===v&&!n.out){pw(n,B(`Toxic Injection: a ${v} was rolled, so ${tName(n)} moves 1`,`Toxic Injection: มีคนทอยได้ ${v} ${tNameTh(n)} เลยเดิน 1`));await moveRacer(n,1,'power')}}
+// ---- fainting (Pyukumuku drags someone down with it)
+async function faint(t,msg){
+  if(!t||t.faint||t.place||t.out)return;t.faint=true;glog(msg);
+  if(has(t,'pyukumuku')){const opts=live().filter(o=>o!==t&&!o.faint);
+    if(opts.length){const c=await ask(t.p,B(`${who(t)} (Innards Out) fainted: pick a racer that also faints`,`${whoTh(t)} (Innards Out) สลบ: เลือกนักแข่งที่จะสลบด้วย`),opts.map(W));
+      pw(t,'');await faint(opts[c]||opts[0],`✨ Innards Out: ${tName(opts[c]||opts[0])} faints too`)}}
+}
+function blocked(t){return g.tokens.some(b=>b!==t&&has(b,'bewear')&&!b.out&&b.pos===t.pos)}
+// Toxapex: nobody may share its space (except Start); they go to the space behind it instead
+function toxapexFix(t){
+  const T=curTrack();if(t.pos===0||t.place||t.out)return;
+  const tox=g.tokens.find(x=>x!==t&&has(x,'toxapex')&&!x.out&&x.pos===t.pos);
+  if(tox){t.pos=prevOf(T,tox.pos);t.trail=[];pw(tox,B(`Baneful Bunker: ${tName(t)} can't share Toxapex's space, so it goes to the space behind`,`Baneful Bunker: ${tNameTh(t)} อยู่ช่องเดียวกับ Toxapex ไม่ได้ เลยไปอยู่ช่องข้างหลัง`));layoutTokens();return}
+  if(has(t,'toxapex'))for(const o of sharing(t)){o.pos=prevOf(T,t.pos);o.trail=[];pw(t,B(`Baneful Bunker: ${tName(o)} is pushed to the space behind Toxapex`,`Baneful Bunker: ${tNameTh(o)} ถูกดันไปช่องข้างหลัง Toxapex`))}
+}
+// Meltan: if every racer still racing is on one space (not Start), Meltan takes first place
+function meltanCheck(){const L=live();if(L.length<2)return;const p=L[0].pos;if(p===0||!L.every(t=>t.pos===p))return;
+  const m=L.find(t=>has(t,'meltan'));if(m){pw(m,B(`Amass: every racer is on one space, so ${tName(m)} takes first place`,`Amass: นักแข่งทุกคนอยู่ช่องเดียวกัน ${tNameTh(m)} เลยได้ที่ 1`));finishRacer(m,true)}}
+async function moveRacer(t,n,kind,natural,toward){
+  if(!t||t.place||t.out||!n)return 'none';
+  const from=t.pos,comfeys=sharing(t).filter(c=>has(c,'comfey'));
+  // Drampa: others can only cross the finish with the exact amount
+  if(n>0&&holders('drampa').some(d=>d!==t)&&n>distOf(t)){const d=holders('drampa').find(d=>d!==t);pw(d,B(`Bully Burner: ${tName(t)} would overshoot the finish, so it doesn't move`,`Bully Burner: ${tNameTh(t)} จะเดินเกินเส้นชัย เลยไม่ได้เดิน`));return 'none'}
+  const before=new Map(live().map(o=>[o,distOf(o)]));
+  const trail0=(t.trail||[]).slice();
+  let r=await stepMove(t,n,kind,natural,toward);
+  // Bruxish: a main move that would land on Bruxish's space goes that many backwards instead
+  if(kind==='main'&&r==='moved'&&n>0){const bx=g.tokens.find(b=>b!==t&&has(b,'bruxish')&&!b.out&&b.pos===t.pos);
+    if(bx){t.pos=from;t.trail=trail0;layoutTokens();pw(bx,B(`Hypnotic Gaze: ${tName(t)} would land on Bruxish, so it moves ${n} backwards instead`,`Hypnotic Gaze: ${tNameTh(t)} จะไปหยุดที่ Bruxish เลยถอยหลัง ${n} แทน`));r=await stepMove(t,-n,'power')}}
+  if(r==='moved'){toxapexFix(t);await arrive(t);if(!t.place)await onStop(t)}
+  if(r==='moved'||r==='finished')await passing(t,before);
+  if((r==='moved'||r==='finished')&&!t.place)for(const c of comfeys){
+    if(c.pos!==from||c.place||c.out||t.pos===from)continue;
+    const a=await ask(c.p,B(`${who(c)} (Lei'd): ${who(t)} left your space. Follow it to its new space?`,`${whoTh(c)} (Lei'd): ${whoTh(t)} ออกจากช่องของคุณ ตามไปช่องใหม่ไหม?`),[B('Yes, follow','ตามไป'),B('No','ไม่')]);
+    if(a===0){pw(c,B(`Lei'd: ${tName(c)} follows ${tName(t)}`,`Lei'd: ${tNameTh(c)} ตาม ${tNameTh(t)} ไป`));await warpTo(c,t.pos)}
+  }
+  meltanCheck();
+  return r;
+}
+// Komala (passers faint) and Mudsdale (racers it passes move -2): passing is judged from the start to the end of one move
+async function passing(t,before){
+  const b=before.get(t);if(b==null)return;const a=distOf(t);
+  for(const [o,ob] of before){if(o===t||o.place||o.out)continue;const oa=distOf(o);
+    if(b>ob&&a<oa){ // t passed o
+      if(has(o,'komala'))await (async()=>{pw(o,'');await faint(t,`✨ Tripping Hazard: ${tName(t)} passed Komala and faints`)})();
+      if(has(t,'mudsdale')){pw(t,B(`Double-barrel Kick: ${tName(t)} passed ${tName(o)}, who moves back 2`,`Double-barrel Kick: ${tNameTh(t)} แซง ${tNameTh(o)} เลยถูกถีบถอยหลัง 2`));await moveRacer(o,-2,'power')}
+    }}
+}
+async function warpQuiet(t,pos){if(blocked(t)){glog(B(`🐻 ${tName(t)} is held by Bear Hug and can't leave`,`🐻 ${tNameTh(t)} โดน Bear Hug กอดไว้ ออกไม่ได้`));return false}t.pos=pos;t.trail=[];toxapexFix(t);layoutTokens();renderTokens();sync();await sleep(220);return true}
+async function warpTo(t,pos){if(!(await warpQuiet(t,pos)))return false;await onStop(t);meltanCheck();return true}
+// ---- race setup: borrowed powers and point chips
+async function raceSetup(){
+  g.dealt=g.dealt||new Set();
+  for(const t of seqFromActive()){
+    if(rn(t)==='silvally'){
+      const used=new Set((st.deck||[]).slice(0,4*players.length)),pool=cards.map((_,i)=>i).filter(i=>!used.has(i)&&!g.tokens.some(o=>o.ci===i));
+      const three=shuffle(pool).slice(0,3);
+      if(three.length){const c=await ask(t.p,B(`${who(t)} (RKS System): pick a racer's power for this race`,`${whoTh(t)} (RKS System): เลือกพลังของนักแข่งสำหรับเรซนี้`),three.map(i=>cards[i].name));
+        t.borrow=keyOf(cards[three[c]||three[0]].name);pw(t,B(`RKS System: ${tName(t)} drew ${three.map(i=>esc(cards[i].name)).join(', ')} and takes ${esc(cards[three[c]||three[0]].name)}'s power`,`RKS System: ${tNameTh(t)} จั่วได้ ${three.map(i=>esc(cards[i].name)).join(', ')} และเลือกพลังของ ${esc(cards[three[c]||three[0]].name)}`))}
+    }
+    if(rn(t)==='marowak'||rn(t)==='necrozma'){
+      const win=rn(t)==='necrozma',seen=new Set(),opts=[];
+      for(const race of g.hist||[])for(const r of race)if((win?r.place===1:r.place!==1)&&!seen.has(r.ci)){seen.add(r.ci);opts.push(r.ci)}
+      if(!opts.length){glog(B(`✨ ${tName(t)}: no racer has ${win?'won':'lost'} a race yet, so it has no power this race`,`✨ ${tNameTh(t)}: ยังไม่มีนักแข่งที่${win?'ชนะ':'แพ้'}เรซไหนเลย เรซนี้เลยไม่มีพลัง`));continue}
+      const c=await ask(t.p,B(`${who(t)} (${win?'Prism Armor':'Honor The Fallen'}): race with the power of a racer who ${win?'won':'lost'} a previous race?`,`${whoTh(t)} (${win?'Prism Armor':'Honor The Fallen'}): ใช้พลังของนักแข่งที่${win?'ชนะ':'แพ้'}เรซก่อนหน้าไหม?`),[B('No','ไม่'),...opts.map(i=>cards[i].name)]);
+      if(c>0){t.borrow=keyOf(cards[opts[c-1]].name);pw(t,B(`${win?'Prism Armor':'Honor The Fallen'}: ${tName(t)} races with ${esc(cards[opts[c-1]].name)}'s power`,`${win?'Prism Armor':'Honor The Fallen'}: ${tNameTh(t)} ใช้พลังของ ${esc(cards[opts[c-1]].name)} ในเรซนี้`))}
+    }
+  }
+  for(const t of holders('golisopod')){t.chips=(t.chips||0)+4;g.scores[t.p]+=4;pw(t,B(`Emergency Exit: ${tName(t)} takes 4 point chips`,`Emergency Exit: ${tNameTh(t)} รับเหรียญแต้ม 4 เหรียญ`))}
+}
+// ---- start of each turn
+async function turnStart(){
+  if(!SCRIPT||!curTrack()||!g.revealed||g.raceOver)return;BUSY=true;
+  try{
+    await mimicUpdate();
+    const t=curToken();if(t&&!t.place&&!t.out){
+      t._start=distOf(t);t._sand=false;t._tsa=false;t.nagaNum=has(t,'naganadel')?null:t.nagaNum;
+      if(has(t,'lunala')&&t.lunaPick==null){const opts=g.tokens.filter(o=>!o.place&&!o.out);
+        const c=await ask(t.p,B(`${who(t)} (Lunar Prediction): which racer will win this race?`,`${whoTh(t)} (Lunar Prediction): นักแข่งคนไหนจะชนะเรซนี้?`),opts.map(W));t.lunaPick=(opts[c]||opts[0]).p;glog(B(`✨ Lunar Prediction: ${tName(t)} has made its prediction (secret)`,`✨ Lunar Prediction: ${tNameTh(t)} ทายแล้ว (เป็นความลับ)`))}
+    }
+  }catch(e){console.error(e)}finally{BUSY=false;renderGame()}
+}
+async function mimicUpdate(){
+  for(const m of g.tokens.filter(t=>!t.place&&!t.out&&rn(t)==='mimikyu')){
+    const L=leaders().filter(t=>t!==m);let pick=null;
+    if(leaders().includes(m)||!L.length)pick=null;
+    else if(L.length===1)pick=L[0];
+    else{const c=await ask(m.p,B(`${who(m)} (Mimic You): racers are tied for the lead. Whose power do you copy?`,`${whoTh(m)} (Mimic You): มีนักแข่งนำเสมอกัน จะก๊อปพลังของใคร?`),L.map(W));pick=L[c]||L[0]}
+    let nm=pick?(pick.borrow||rn(pick)):null;if(nm==='mimikyu')nm=null;
+    if(nm!==m.mimic){m.mimic=nm;glog(nm?B(`✨ Mimic You: ${tName(m)} copies ${esc(cardByKey(nm).name)}'s power this turn`,`✨ Mimic You: ${tNameTh(m)} ก๊อปพลังของ ${esc(cardByKey(nm).name)} ในเทิร์นนี้`):B(`✨ Mimic You: ${tName(m)} has no power this turn`,`✨ Mimic You: ${tNameTh(m)} ไม่มีพลังในเทิร์นนี้`))}
+  }
+}
+// things that make the racer miss its main move at the start of its turn
+async function missesMain(t){
+  const T=curTrack();
+  for(const s of holders('stakataka'))if(s!==t&&!s.out&&nextsOf(T,t.pos).includes(s.pos)){pw(s,B(`Get Blocked: ${tName(t)} starts its turn right behind Stakataka and misses its main move`,`Get Blocked: ${tNameTh(t)} เริ่มเทิร์นอยู่ช่องหลัง Stakataka พอดี เลยเสียการเดินหลัก`));return true}
+  if(has(t,'raichu')){const L=leaders();if(L.length===1&&L[0]===t&&!sharing(t).length){pw(t,B(`Surge Surfer: ${tName(t)} starts alone in the lead and skips its main move`,`Surge Surfer: ${tNameTh(t)} เริ่มเทิร์นโดยนำอยู่คนเดียว เลยข้ามการเดินหลัก`));return true}}
+  if(has(t,'buzzwole')){const opts=sharing(t).filter(o=>g.scores[o.p]>=1&&o.p!==t.p);
+    if(opts.length){const c=await ask(t.p,B(`${who(t)} (Syphon Energy): give up your main move to steal 1 point?`,`${whoTh(t)} (Syphon Energy): สละการเดินหลักเพื่อขโมย 1 แต้มไหม?`),[B('No, move normally','ไม่ เดินตามปกติ'),...opts.map(o=>B('Steal from '+who(o),'ขโมยจาก '+whoTh(o)))]);
+      if(c>0){const o=opts[c-1];g.scores[o.p]--;g.scores[t.p]++;pw(t,B(`Syphon Energy: ${tName(t)} steals 1 point from ${tName(o)}`,`Syphon Energy: ${tNameTh(t)} ขโมย 1 แต้มจาก ${tNameTh(o)}`));return true}}}
+  return false;
+}
+// ---- before the main move. Returns 'done' if the main move was used another way.
+async function beforeMain(t){
+  if(has(t,'dhelmise')){const L=lasts();if(L.length===1&&L[0]===t){t.chips=(t.chips||0)+1;g.scores[t.p]++;pw(t,B(`Dragging Anchor: ${tName(t)} is alone in last and takes 1 point chip`,`Dragging Anchor: ${tNameTh(t)} อยู่อันดับสุดท้ายคนเดียว ได้เหรียญแต้ม 1 เหรียญ`))}}
+  if(has(t,'marshadow')){const T=curTrack(),front=live().filter(o=>o!==t&&nextsOf(T,t.pos).includes(o.pos));
+    if(front.length===1){const o=front[0],c=await ask(t.p,B(`${who(t)} (Shadow Boxing): ${who(o)} is right in front of you. Shout DUEL?`,`${whoTh(t)} (Shadow Boxing): ${whoTh(o)} อยู่ตรงหน้าคุณพอดี ประกาศ DUEL ไหม?`),['DUEL!',B('No','ไม่')]);
+      if(c===0){const a=d6(),b=d6();pw(t,B(`Shadow Boxing DUEL: ${tName(t)} rolls ${a}, ${tName(o)} rolls ${b}`,`Shadow Boxing DUEL: ${tNameTh(t)} ทอยได้ ${a}, ${tNameTh(o)} ทอยได้ ${b}`));await onAnyRoll(t,a);await onAnyRoll(o,b);
+        if(a>=b)await faint(o,`💫 ${tName(o)} loses the duel and faints`);else glog(B(`${tName(o)} wins the duel`,`${tNameTh(o)} ชนะดวล`))}}}
+  if(has(t,'palossand')){
+    pw(t,B(`Sandy Vortex: every racer moves 1 toward ${tName(t)}`,`Sandy Vortex: นักแข่งทุกคนเดินเข้าหา ${tNameTh(t)} 1 ช่อง`));
+    for(const o of othersOf(t)){if(o.pos===t.pos)continue;const a=distOf(o),b=distOf(t);
+      if(a<b)await moveRacer(o,-1,'power');else if(a>b)await moveRacer(o,1,'power',null,t.pos)}
+  }
+  if(has(t,'pompomoricorio')){const L=lasts();
+    if(L.length){const c=await ask(t.p,B(`${who(t)} (Cheerful Dance): make the racer${L.length>1?'s':''} in last place (${L.map(who).join(', ')}) move 2? You'd then move 1.`,`${whoTh(t)} (Cheerful Dance): ให้นักแข่งอันดับสุดท้าย (${L.map(whoTh).join(', ')}) เดิน 2 ไหม? แล้วคุณเดิน 1`),[B('Yes','ใช่'),B('No','ไม่')]);
+      if(c===0){pw(t,B(`Cheerful Dance: last place moves 2, then ${tName(t)} moves 1`,`Cheerful Dance: อันดับสุดท้ายเดิน 2 แล้ว ${tNameTh(t)} เดิน 1`));for(const o of L)await moveRacer(o,2,'power');await moveRacer(t,1,'power')}}}
+  if(has(t,'dugtrio')){
+    const counts={};live().forEach(o=>counts[o.pos]=(counts[o.pos]||0)+1);
+    const spots=Object.keys(counts).map(Number).filter(p=>counts[p]===2&&p!==t.pos);
+    if(spots.length){const c=await ask(t.p,B(`${who(t)} (Tunnel For Three): warp to a space with exactly 2 racers?`,`${whoTh(t)} (Tunnel For Three): วาร์ปไปช่องที่มีนักแข่งพอดี 2 คนไหม?`),[B('No','ไม่'),...spots.map(p=>B('Space '+p+': '+live().filter(o=>o.pos===p).map(who).join(' + '),'ช่อง '+p+': '+live().filter(o=>o.pos===p).map(whoTh).join(' + ')))]);
+      if(c>0){pw(t,B(`Tunnel For Three: ${tName(t)} warps to space ${spots[c-1]}`,`Tunnel For Three: ${tNameTh(t)} วาร์ปไปช่อง ${spots[c-1]}`));await warpTo(t,spots[c-1])}}
+  }
+  if(has(t,'lurantis')){
+    const opts=othersOf(t).filter(o=>o.pos!==t.pos);
+    if(opts.length){const c=await ask(t.p,B(`${who(t)} (Lure My Prey): warp a racer to your space?`,`${whoTh(t)} (Lure My Prey): วาร์ปนักแข่งมาที่ช่องของคุณไหม?`),[B('No','ไม่'),...opts.map(W)]);
+      if(c>0){const o=opts[c-1];pw(t,B(`Lure My Prey: ${tName(t)} pulls ${tName(o)} onto its space`,`Lure My Prey: ${tNameTh(t)} ดึง ${tNameTh(o)} มาที่ช่องของตัวเอง`));await warpTo(o,t.pos)}}
+  }
+  t._hak=0;
+  if(has(t,'hakamoo')){
+    const c=await ask(t.p,B(`${who(t)} (Clanging Scales): send everyone 1 space away from you?`,`${whoTh(t)} (Clanging Scales): ผลักทุกคนออกห่างจากคุณ 1 ช่องไหม?`),[B('Yes','ใช่'),B('No','ไม่')]);
+    if(c===0){pw(t,B(`Clanging Scales: everyone moves 1 away from ${tName(t)}`,`Clanging Scales: ทุกคนถูกผลักออกห่างจาก ${tNameTh(t)} 1 ช่อง`));
+      for(const o of othersOf(t)){if(o.pos===t.pos)continue;const a=distOf(o),b=distOf(t);
+        if(a<b){const r=await moveRacer(o,1,'power');if(r==='moved'||r==='finished')t._hak++}else if(a>b)await moveRacer(o,-1,'power')}}
+  }
+  if(has(t,'sensuoricorio')&&t.sensu==null){const opts=othersOf(t);
+    if(opts.length){const c=await ask(t.p,B(`${who(t)} (Exchange Dancing): choose your partner for this race`,`${whoTh(t)} (Exchange Dancing): เลือกคู่เต้นของคุณในเรซนี้`),opts.map(W));t.sensu=(opts[c]||opts[0]).p;pw(t,B(`Exchange Dancing: ${tName(t)} partners with ${tName(opts[c]||opts[0])}`,`Exchange Dancing: ${tNameTh(t)} จับคู่กับ ${tNameTh(opts[c]||opts[0])}`))}}
+  if(has(t,'naganadel')){const c=await ask(t.p,B(`${who(t)} (Toxic Injection): declare a number. You move 1 every time anyone rolls it, until your next turn.`,`${whoTh(t)} (Toxic Injection): ประกาศเลขหนึ่งตัว ทุกครั้งที่มีคนทอยได้เลขนั้น คุณเดิน 1 จนถึงเทิร์นหน้าของคุณ`),['1','2','3','4','5','6']);t.nagaNum=c+1;pw(t,B(`Toxic Injection: ${tName(t)} declares ${c+1}`,`Toxic Injection: ${tNameTh(t)} ประกาศเลข ${c+1}`))}
+  t._pred=null;
+  if(has(t,'magearna')){const c=await ask(t.p,B(`${who(t)} (Gear Shift): predict even or odd? Right: +3. Wrong: you move backwards what you roll.`,`${whoTh(t)} (Gear Shift): ทายเลขคู่หรือคี่? ถูก: +3 ผิด: ถอยหลังเท่าที่ทอยได้`),[B('No prediction','ไม่ทาย'),B('Even','เลขคู่'),B('Odd','เลขคี่')]);if(c>0){t._pred=c===1?'even':'odd';glog(B(`✨ Gear Shift: ${tName(t)} predicts ${t._pred}`,`✨ Gear Shift: ${tNameTh(t)} ทายว่า${t._pred==='even'?'เลขคู่':'เลขคี่'}`))}}
+  t._sol=null;
+  if(has(t,'solgaleo')){const c=await ask(t.p,B(`${who(t)} (Solar Prediction): predict your roll? If right, you take another turn after this one.`,`${whoTh(t)} (Solar Prediction): ทายเลขที่จะทอยได้ไหม? ถ้าถูก ได้เล่นอีกเทิร์นต่อจากนี้`),[B('No prediction','ไม่ทาย'),'1','2','3','4','5','6']);if(c>0){t._sol=c;glog(B(`✨ Solar Prediction: ${tName(t)} predicts a ${c}`,`✨ Solar Prediction: ${tNameTh(t)} ทายว่าจะได้ ${c}`))}}
+  if(has(t,'pauoricorio')){
+    const opts=othersOf(t).filter(o=>o.pos!==t.pos);
+    if(opts.length){const c=await ask(t.p,B(`${who(t)} (Synchronized Dance): roll, or swap spaces with a racer instead?`,`${whoTh(t)} (Synchronized Dance): ทอยเต๋า หรือสลับช่องกับนักแข่งคนอื่นแทน?`),[B('Roll normally','ทอยตามปกติ'),...opts.map(o=>B('Swap with '+who(o),'สลับกับ '+whoTh(o)))]);
+      if(c>0){const o=opts[c-1];if(blocked(t)||blocked(o)){glog(B('🐻 Bear Hug stops the swap','🐻 Bear Hug ทำให้สลับไม่ได้'))}else{
+        pw(t,B(`Synchronized Dance: ${tName(t)} swaps spaces with ${tName(o)}`,`Synchronized Dance: ${tNameTh(t)} สลับช่องกับ ${tNameTh(o)}`));const a=t.pos,b=o.pos;t.pos=b;o.pos=a;t.trail=[];o.trail=[];toxapexFix(t);toxapexFix(o);layoutTokens();renderTokens();sync();await sleep(250);
+        t.mainMoves=(t.mainMoves||0)+1;await onStop(t);await onStop(o);meltanCheck();return 'done'}}}
+  }
+  if(has(t,'zeraora')){const c=await ask(t.p,B(`${who(t)} (Thunderclap): roll, or skip rolling and move 5?`,`${whoTh(t)} (Thunderclap): ทอยเต๋า หรือไม่ทอยแล้วเดิน 5?`),[B('Roll','ทอย'),B('Move 5','เดิน 5')]);
+    if(c===1){pw(t,B(`Thunderclap: ${tName(t)} moves 5 without rolling`,`Thunderclap: ${tNameTh(t)} เดิน 5 โดยไม่ทอย`));t.mainMoves=(t.mainMoves||0)+1;if(blocked(t))glog(B(`🐻 Bear Hug: ${tName(t)} can't leave Bewear's space`,`🐻 Bear Hug: ${tNameTh(t)} ออกจากช่องของ Bewear ไม่ได้`));else await moveRacer(t,5,'main',null);return 'done'}}
+  if(has(t,'passimian')){const opts=othersOf(t);
+    if(opts.length){const c=await ask(t.p,B(`${who(t)} (Handoff): give your main move to another racer? You then get another main move.`,`${whoTh(t)} (Handoff): ยกการเดินหลักให้นักแข่งคนอื่นไหม? แล้วคุณได้การเดินหลักเพิ่มอีกครั้ง`),[B('No','ไม่'),...opts.map(W)]);
+      if(c>0){const o=opts[c-1];pw(t,B(`Handoff: ${tName(t)} gives its main move to ${tName(o)}`,`Handoff: ${tNameTh(t)} ยกการเดินหลักให้ ${tNameTh(o)}`));const r=d6();glog(B(`${tName(o)} rolls <b>${r}</b> for the handed-off main move`,`${tNameTh(o)} ทอยได้ <b>${r}</b> จากการเดินหลักที่ได้รับมา`));await mainMove(o,r);}}}
+}
+// ---- reroll window: Salazzle (own, up to 2), Oranguru (anyone, once), Tsareena (forces a racer ahead of her)
+async function rerolls(t,roll){
+  const setDie=v=>{g.die={face:v,n:(g.die?g.die.n:0)+1};$('dieFace').textContent=DIE[v-1];sync()};
+  const re=async(why)=>{const nr=d6();glog(B(`🎲 ${tName(t)} rerolls (${why}): ${roll} → <b>${nr}</b> (the ${roll} never happened)`,`🎲 ${tNameTh(t)} ทอยใหม่ (${why}): ${roll} → <b>${nr}</b> (เลข ${roll} ถือว่าไม่เคยเกิดขึ้น)`));roll=nr;setDie(nr);
+    for(const o of holders('oranguru'))if(o!==t&&!o.out){pw(o,B(`Primate Wisdom: ${tName(t)} rerolled, so ${tName(o)} moves 1`,`Primate Wisdom: ${tNameTh(t)} ทอยใหม่ ${tNameTh(o)} เลยเดิน 1`));await moveRacer(o,1,'power')}};
+  if(has(t,'salazzle'))for(let k=0;k<2;k++){const c=await ask(t.p,B(`${who(t)} rolled a ${roll}. Corrosive Reroll: reroll? (${2-k} left)`,`${whoTh(t)} ทอยได้ ${roll} Corrosive Reroll: ทอยใหม่ไหม? (เหลือ ${2-k} ครั้ง)`),[B(`Keep the ${roll}`,`เก็บเลข ${roll}`),B('Reroll','ทอยใหม่')]);if(c!==1)break;pw(t,'');await re('Corrosive Reroll')}
+  if(holders('oranguru').length){const c=await ask(t.p,B(`${who(t)} rolled a ${roll}. Oranguru (Primate Wisdom) lets anyone reroll once.`,`${whoTh(t)} ทอยได้ ${roll} Oranguru (Primate Wisdom) ให้ทุกคนทอยใหม่ได้ 1 ครั้ง`),[B(`Keep the ${roll}`,`เก็บเลข ${roll}`),B('Reroll','ทอยใหม่')]);if(c===1)await re('Primate Wisdom')}
+  for(const z of holders('tsareena'))if(z!==t&&!z.out&&!z._tsa&&distOf(t)<distOf(z)){
+    const c=await ask(z.p,B(`${who(z)} (Royal Demand): ${who(t)} is ahead of you and rolled a ${roll}. Make it reroll?`,`${whoTh(z)} (Royal Demand): ${whoTh(t)} นำหน้าคุณและทอยได้ ${roll} สั่งให้ทอยใหม่ไหม?`),[B('No','ไม่'),B(`Yes, reroll the ${roll}`,`ใช่ ให้ทอยเลข ${roll} ใหม่`)]);
+    if(c===1){z._tsa=true;pw(z,B(`Royal Demand: ${tName(z)} makes ${tName(t)} reroll`,`Royal Demand: ${tNameTh(z)} สั่งให้ ${tNameTh(t)} ทอยใหม่`));await re('Royal Demand')}}
+  return roll;
+}
+function mainBonus(t){
+  let b=0;const T=curTrack(),add=(v,msg,th)=>{b+=v;glog(th?B(msg,th):msg)};
+  if(has(t,'palossand')){const n=sharing(t).length;if(n)add(n,`✨ Sandy Vortex: ${n} racer${n>1?'s':''} on Palossand's space, +${n}`,`✨ Sandy Vortex: มีนักแข่ง ${n} คนในช่องของ Palossand +${n}`)}
+  if(t._hak)add(t._hak,`✨ Clanging Scales: +${t._hak} for racers that moved forward`,`✨ Clanging Scales: +${t._hak} จากนักแข่งที่ถูกผลักไปข้างหน้า`);
+  for(const m of holders('muk'))if(m!==t)add(-1,`✨ Sticky Hold (${esc(who(m))}): −1`,`✨ Sticky Hold (${esc(whoTh(m))}): −1`);
+  if(has(t,'minior'))add(t.miniorUp?1:-1,t.miniorUp?'✨ Shields Down: +1':'✨ Shields Down: −1');
+  if(has(t,'raichu'))add(2,'✨ Surge Surfer: +2');
+  if(!t.mainMoves){
+    for(const n of ['litten','popplio','rowlet'])if(has(t,n))add(4,`✨ ${n==='litten'?'Fire':n==='popplio'?'Water':'Grass'} Starter: +4 on the first main move`,`✨ ${n==='litten'?'Fire':n==='popplio'?'Water':'Grass'} Starter: +4 ในการเดินหลักครั้งแรก`);
+    const isle={tapukoko:'melemele',tapulele:'akala',tapubulu:'ulaula',tapufini:'poni'},bn=norm(boards[g.boardIdx].name);
+    for(const k in isle)if(has(t,k)&&bn.includes(isle[k]))add(6,`✨ Guardian: +6 on the first main move on its home island`,`✨ Guardian: +6 ในการเดินหลักครั้งแรกบนเกาะของตัวเอง`);
+  }
+  const rocks=g.tokens.filter(r=>has(r,'rockruff')&&!r.out&&(r===t||r.pos===t.pos));for(const r of rocks)add(1,`✨ Puppy Positivity (${esc(who(r))}): +1`,`✨ Puppy Positivity (${esc(whoTh(r))}): +1`);
+  if(has(t,'wishiwashi')){const c=cornerMap(T)[t.pos]||0;add(c<4?3:-1,c<4?'✨ Schooling: +3 (before the 4th corner)':'✨ Schooling: −1 (on or past the 4th corner)',c<4?'✨ Schooling: +3 (ยังไม่ถึงหัวมุมที่ 4)':'✨ Schooling: −1 (ถึงหรือเลยหัวมุมที่ 4 แล้ว)')}
+  return b;
+}
+// a full main move for racer t with roll (used for normal turns and Passimian's handoff)
+async function mainMove(t,roll){roll=await rerolls(t,roll);await resolveMain(t,roll)}
+// ---- after the roll is locked in
+async function resolveMain(t,roll){
+  let skip=false;
+  await onAnyRoll(t,roll);
+  for(const bl of holders('baileoricorio'))if(bl!==t&&!bl.out&&!leaders().includes(bl)){
+    const c=await ask(bl.p,B(`${who(bl)} (Partnered Dancing): ${who(t)} rolled. Roll alongside? On a match you both move.`,`${whoTh(bl)} (Partnered Dancing): ${whoTh(t)} ทอยแล้ว ทอยพร้อมกันไหม? ถ้าได้เลขเดียวกันเดินทั้งคู่`),[B('Roll alongside','ทอยด้วย'),B('No','ไม่')]);
+    if(c===0){const r=d6();pw(bl,B(`Partnered Dancing: ${tName(bl)} rolls ${r}${r===roll?', a match, so it moves too':''}`,`Partnered Dancing: ${tNameTh(bl)} ทอยได้ ${r}${r===roll?' ตรงกัน! เลยได้เดินด้วย':''}`));await onAnyRoll(bl,r);if(r===roll)await moveRacer(bl,r,'power')}}
+  if(roll===1){
+    for(const cj of holders('charjabug'))if(cj!==t&&!cj.out&&!skip){skip=true;pw(cj,B(`Taking Charge: ${tName(t)} rolled a 1, so it skips that move and ${tName(cj)} moves 1`,`Taking Charge: ${tNameTh(t)} ทอยได้ 1 เลยไม่ได้เดิน และ ${tNameTh(cj)} เดิน 1`));await moveRacer(cj,1,'power')}
+    const k=holders('kartana').find(k=>k!==t&&!k.out);if(k){g.cutIn=k.p;pw(k,B(`Line Cutter: ${tName(k)} goes next`,`Line Cutter: ${tNameTh(k)} ได้เล่นต่อเป็นคนถัดไป`))}
+  }
+  if(roll===6)for(const v of holders('vulpix'))if(v!==t&&!v.out){pw(v,B(`Snow Warning: ${tName(t)} rolled a 6, so ${tName(v)} moves 2 first`,`Snow Warning: ${tNameTh(t)} ทอยได้ 6 ${tNameTh(v)} เลยเดิน 2 ก่อน`));await moveRacer(v,2,'power')}
+  if(roll===6&&has(t,'golisopod')&&!skip){skip=true;if(t.chips>0){t.chips--;g.scores[t.p]--}pw(t,B(`Emergency Exit: ${tName(t)} rolled a 6, so it warps to Start and loses 1 point chip`,`Emergency Exit: ${tNameTh(t)} ทอยได้ 6 เลยวาร์ปกลับจุดเริ่มและเสียเหรียญแต้ม 1 เหรียญ`));await warpTo(t,0)}
+  // who moves: Nihilego control, Sensu Oricorio's exchange
+  let mover=t;
+  const nih=t.ctrl!=null?g.tokens.find(o=>o.p===t.ctrl&&has(o,'nihilego')&&!o.out):null;
+  if(nih&&!skip){t.ctrl=null;mover=nih;pw(nih,B(`Take Control: ${tName(nih)} moves instead of ${tName(t)}`,`Take Control: ${tNameTh(nih)} เดินแทน ${tNameTh(t)}`))}
+  const sensuOf=g.tokens.find(o=>has(o,'sensuoricorio')&&!o.out&&o.sensu===t.p);
+  if(!skip&&mover===t&&sensuOf&&roll%2===0){mover=sensuOf;pw(sensuOf,B(`Exchange Dancing: ${tName(t)} rolled even, so ${tName(sensuOf)} moves instead`,`Exchange Dancing: ${tNameTh(t)} ทอยได้เลขคู่ ${tNameTh(sensuOf)} เลยเดินแทน`))}
+  if(!skip&&mover===t&&has(t,'sensuoricorio')&&t.sensu!=null&&roll%2===1){const pt=g.tokens.find(o=>o.p===t.sensu&&!o.place&&!o.out);if(pt){mover=pt;pw(t,B(`Exchange Dancing: ${tName(t)} rolled odd, so ${tName(pt)} moves instead`,`Exchange Dancing: ${tNameTh(t)} ทอยได้เลขคี่ ${tNameTh(pt)} เลยเดินแทน`))}}
+  if(!skip&&!t.place){
+    let amt=null;
+    if(mover===t&&has(t,'celesteela')&&roll<=2){const c=await ask(t.p,B(`${who(t)} (Extra Boost) rolled ${roll}: move 4 instead?`,`${whoTh(t)} (Extra Boost) ทอยได้ ${roll}: เดิน 4 แทนไหม?`),[B('Move 4','เดิน 4'),B('Keep the roll','เก็บเลขเดิม')]);if(c===0){amt=4;pw(t,B(`Extra Boost: ${tName(t)} moves 4 instead`,`Extra Boost: ${tNameTh(t)} เดิน 4 แทน`))}}
+    let napAfter=false;
+    if(amt==null&&mover===t&&has(t,'persian')){const c=await ask(t.p,B(`${who(t)} (Cat Nap) rolled ${roll}: move ${roll*2} instead and then faint?`,`${whoTh(t)} (Cat Nap) ทอยได้ ${roll}: เดิน ${roll*2} แทนแล้วสลบไหม?`),[B(`Move ${roll*2} and faint`,`เดิน ${roll*2} แล้วสลบ`),B(`Move ${roll}`,`เดิน ${roll}`)]);if(c===0){amt=roll*2;napAfter=true;pw(t,B(`Cat Nap: ${tName(t)} moves double`,`Cat Nap: ${tNameTh(t)} เดินสองเท่า`))}}
+    if(amt==null){amt=Math.max(0,roll+mainBonus(mover))}
+    if(mover===t&&t._pred){const ok=(roll%2===0)===(t._pred==='even');if(ok){amt+=3;pw(t,B(`Gear Shift: the prediction was right, +3`,`Gear Shift: ทายถูก +3`))}else{amt=-roll;pw(t,B(`Gear Shift: the prediction was wrong, so ${tName(t)} moves back ${roll}`,`Gear Shift: ทายผิด ${tNameTh(t)} เลยถอยหลัง ${roll}`))}}
+    mover.mainMoves=(mover.mainMoves||0)+1;if(mover!==t)t.mainMoves=(t.mainMoves||0)+1;
+    if(blocked(mover))glog(B(`🐻 Bear Hug: ${tName(mover)} can't leave Bewear's space`,`🐻 Bear Hug: ${tNameTh(mover)} ออกจากช่องของ Bewear ไม่ได้`));
+    else if(amt)await moveRacer(mover,amt,'main',roll);else glog(B(`${tName(mover)} moves 0`,`${tNameTh(mover)} เดิน 0`));
+    if(napAfter)await faint(t,`💫 Cat Nap: ${tName(t)} faints`);
+  }else t.mainMoves=(t.mainMoves||0)+1;
+  const mor=holders('morelull').find(m=>!m.out);
+  if(roll===3&&mor&&!t.place&&!skip){pw(mor,'');await faint(t,`✨ Sleep Spore: ${tName(t)} rolled a 3, so it faints after moving`)}
+  if(roll===4&&has(t,'graveler')&&!t.place){pw(t,B(`Rock Slide: ${tName(t)} rolled a 4, so everyone else moves back 1`,`Rock Slide: ${tNameTh(t)} ทอยได้ 4 ทุกคนที่เหลือเลยถอยหลัง 1`));for(const o of othersOf(t))await moveRacer(o,-1,'power')}
+  if(roll>=5&&has(t,'toucannon')){const opts=othersOf(t).filter(o=>!o.faint);
+    if(opts.length){const c=await ask(t.p,B(`${who(t)} (Beak Blast) rolled ${roll}: pick an opponent to faint?`,`${whoTh(t)} (Beak Blast) ทอยได้ ${roll}: เลือกคู่แข่งให้สลบไหม?`),[B('No','ไม่'),...opts.map(W)]);
+      if(c>0){pw(t,B(`Beak Blast: ${tName(t)} blasts ${tName(opts[c-1])}`,`Beak Blast: ${tNameTh(t)} ยิงใส่ ${tNameTh(opts[c-1])}`));await faint(opts[c-1],`💫 ${tName(opts[c-1])} faints`)}}}
+  if(has(t,'solgaleo')&&t._sol){if(t._sol===roll){g.cutIn=t.p;pw(t,B(`Solar Prediction: right! ${tName(t)} takes another turn after this one`,`Solar Prediction: ทายถูก! ${tNameTh(t)} ได้เล่นอีกเทิร์นต่อจากนี้`))}else glog(B(`✨ Solar Prediction: ${tName(t)} guessed ${t._sol}, wrong`,`✨ Solar Prediction: ${tNameTh(t)} ทาย ${t._sol} ผิด`));t._sol=null}
+  if(has(t,'xurkitree')&&!t.place){const L=lasts();if(L.includes(t)){
+    const cols=['red','blue','yellow','green','pink'].filter(c=>curTrack().spaces.some(s=>s.color===c)),c=await ask(t.p,B(`${who(t)} (Exposed Circuits) is in last: turn a colour into Faint spaces until you're out of last?`,`${whoTh(t)} (Exposed Circuits) อยู่อันดับสุดท้าย: เปลี่ยนช่องสีหนึ่งให้เป็นช่องสลบจนกว่าคุณจะพ้นอันดับสุดท้ายไหม?`),[B('No','ไม่'),...cols.map(c=>B(c,COLTH[c]))]);
+    if(c>0){g.xurk={p:t.p,color:cols[c-1]};pw(t,B(`Exposed Circuits: ${cols[c-1]} spaces are Faint spaces while ${tName(t)} is in last`,`Exposed Circuits: ช่องสี${COLTH[cols[c-1]]}เป็นช่องสลบ ตราบที่ ${tNameTh(t)} ยังอยู่อันดับสุดท้าย`))}}}
+  // Gumshoos: a correct prediction warps it to where the racer ends its turn
+  for(const gm of holders('gumshoos'))if(gm!==t&&!gm.out&&gm._guess&&gm._guess.p===t.p){
+    if(gm._guess.v===roll&&!t.place&&!t.out){pw(gm,B(`Dice Deduction: ${tName(gm)} guessed the ${roll} and warps to ${tName(t)}'s space`,`Dice Deduction: ${tNameTh(gm)} ทายเลข ${roll} ถูก เลยวาร์ปไปช่องของ ${tNameTh(t)}`));await warpTo(gm,t.pos)}else glog(B(`✨ Dice Deduction: ${tName(gm)} guessed ${gm._guess.v}, wrong`,`✨ Dice Deduction: ${tNameTh(gm)} ทาย ${gm._guess.v} ผิด`));gm._guess=null}
+}
+// Gumshoos predicts another racer's roll before it rolls
+async function gumshoosGuess(t){for(const gm of holders('gumshoos'))if(gm!==t&&!gm.out){
+  const c=await ask(gm.p,B(`${who(gm)} (Dice Deduction): predict ${who(t)}'s roll? If right, you warp to where it ends its turn.`,`${whoTh(gm)} (Dice Deduction): ทายเลขที่ ${whoTh(t)} จะทอยได้ไหม? ถ้าถูก คุณวาร์ปไปช่องที่เขาจบเทิร์น`),[B('No prediction','ไม่ทาย'),'1','2','3','4','5','6']);
+  gm._guess=c>0?{p:t.p,v:c}:null;if(c>0)glog(B(`✨ Dice Deduction: ${tName(gm)} has made a secret prediction`,`✨ Dice Deduction: ${tNameTh(gm)} ทายแล้ว (เป็นความลับ)`))}}
+// ---- end of a turn: Rattata
+async function turnEnd(t){
+  if(!SCRIPT||!t||t.place||t.out||t._start==null||!curTrack())return;
+  if(Math.abs(distOf(t)-t._start)<=1)for(const r of holders('rattata'))if(!r.out){pw(r,B(`Rat Tactics: ${tName(t)} ended its turn within 1 space of where it started, so ${tName(r)} moves 2`,`Rat Tactics: ${tNameTh(t)} จบเทิร์นห่างจากจุดเริ่มเทิร์นไม่เกิน 1 ช่อง ${tNameTh(r)} เลยเดิน 2`));await moveRacer(r,2,'power')}
+  t._start=null;await flushCosmog();
+}
+// ---- when a racer stops on a space with others
+async function onStop(m){
+  if(!SCRIPT||m.place||m.out)return;
+  if(++g.chain>60){glog(B('🔁 Too many chained powers, so the chain stops here','🔁 พลังต่อกันเยอะเกินไป เลยหยุดตรงนี้'));return}
+  const here=sharing(m);if(!here.length)return;const spot=m.pos;
+  const order=[m,...seqFromActive().filter(x=>here.includes(x))];
+  const met=h=>h===m?here:[m];
+  for(const h of order)if(has(h,'turtonator'))for(const o of met(h))if(!o.faint&&!o.place){pw(h,'');await faint(o,`✨ Shell Trap: ${tName(o)} stopped with Turtonator and faints`)}
+  for(const h of here)if(has(h,'minior')&&!h.miniorUp){h.miniorUp=true;pw(h,B(`Shields Down: a racer landed on ${tName(h)}'s space, so it gets +1 for the rest of the race`,`Shields Down: มีนักแข่งมาหยุดช่องของ ${tNameTh(h)} เลยได้ +1 ไปจนจบเรซ`))}
+  // exactly one other racer on the space
+  if(here.length===1){
+    const o=here[0];
+    if(has(m,'guzzlord')&&!o.out){o.out=true;if(g.firstOut==null)g.firstOut=o.p;pw(m,B(`Interdimensional Hunger: ${tName(m)} eliminates ${tName(o)} from the race`,`Interdimensional Hunger: ${tNameTh(m)} คัด ${tNameTh(o)} ออกจากเรซ`));layoutTokens();renderTokens()}
+    for(const ph of holders('pheramosa'))if(!ph.out){pw(ph,B(`Cruel Spike: two racers share a space, so ${tName(ph)} moves 2`,`Cruel Spike: มีนักแข่ง 2 คนอยู่ช่องเดียวกัน ${tNameTh(ph)} เลยเดิน 2`));await moveRacer(ph,2,'power')}
+  }
+  if(has(m,'nihilego')){const opts=sharing(m);if(opts.length){const c=await ask(m.p,B(`${who(m)} (Take Control): move instead of a racer for its next main move?`,`${whoTh(m)} (Take Control): เดินแทนนักแข่งคนหนึ่งในการเดินหลักครั้งถัดไปของเขาไหม?`),[B('No','ไม่'),...opts.map(W)]);
+    if(c>0){opts[c-1].ctrl=m.p;pw(m,B(`Take Control: ${tName(m)} will move instead of ${tName(opts[c-1])} on its next main move`,`Take Control: ${tNameTh(m)} จะเดินแทน ${tNameTh(opts[c-1])} ในการเดินหลักครั้งถัดไป`))}}}
+  for(const h of order){
+    if(m.pos!==spot||m.out)break;
+    if(h.place||h.out||h.pos!==spot)continue;
+    const partners=(h===m?sharing(m):[m]).filter(o=>o.pos===spot);if(!partners.length)continue;
+    if(has(h,'blacephalon')){
+      const c=await ask(h.p,B(`${who(h)} (Mind Blown): send both of you back to Start?`,`${whoTh(h)} (Mind Blown): ส่งทั้งคู่กลับจุดเริ่มไหม?`),[B('No','ไม่'),...partners.map(o=>B(`Yes: send me and ${who(o)} to Start`,`ใช่: ส่งฉันและ ${whoTh(o)} กลับจุดเริ่ม`))]);
+      if(c>0){const o=partners[c-1];if(blocked(o)||blocked(h))glog(B(`🐻 Bear Hug stops Mind Blown`,`🐻 Bear Hug ทำให้ Mind Blown ใช้ไม่ได้`));else{pw(h,B(`Mind Blown: ${tName(h)} and ${tName(o)} go back to Start`,`Mind Blown: ${tNameTh(h)} และ ${tNameTh(o)} กลับไปจุดเริ่ม`));await warpQuiet(h,0);await warpQuiet(o,0)}}
+    }
+    if(m.pos!==spot)break;
+    if(has(h,'crabominable')){
+      const c=await ask(h.p,B(`${who(h)} (Crab Brawl): shout DUEL?`,`${whoTh(h)} (Crab Brawl): ประกาศ DUEL ไหม?`),[B('No','ไม่'),...partners.map(o=>B(`DUEL ${who(o)}!`,`DUEL กับ ${whoTh(o)}!`))]);
+      if(c>0){const o=partners[c-1],a=d6(),b=d6(),w=a>=b?h:o;
+        pw(h,B(`DUEL! ${tName(h)} rolls ${a}, ${tName(o)} rolls ${b}: ${tName(w)} wins${a===b?' the tie':''} and moves 2`,`DUEL! ${tNameTh(h)} ทอยได้ ${a}, ${tNameTh(o)} ทอยได้ ${b}: ${tNameTh(w)} ชนะ${a===b?' (เสมอ ผู้ท้าชนะ)':''} และเดิน 2`));
+        await onAnyRoll(h,a);await onAnyRoll(o,b);await moveRacer(w,2,'power');}
+    }
+  }
+}
+
+// ================= PHASE 1: TRACKS + AUTOMATIC MOVEMENT =================
+// Track data: TRACKS[norm(boardName)] = {aspect, spaces:[{x,y,arrow,faint,z,mountain,corner,color}]}  (x,y in % of the board image)
+const BUILTIN_TRACKS={"melemelemile":{"aspect":1.0506,"spaces":[{"x":80.11,"y":58.45,"note":"Start"},{"x":86.61,"y":66.92,"color":"pink"},{"x":78.63,"y":67.07,"color":"yellow","corner":true},{"x":78.43,"y":75.59,"color":"green","corner":true},{"x":70.37,"y":75.69,"color":"blue"},{"x":62.26,"y":75.68,"color":"red"},{"x":54.14,"y":75.69,"color":"pink"},{"x":46.02,"y":75.69,"color":"yellow"},{"x":37.97,"y":75.6,"color":"green","corner":true},{"x":37.78,"y":67.07,"color":"blue","corner":true},{"x":29.75,"y":66.92,"color":"red"},{"x":21.66,"y":66.98,"color":"pink"},{"x":13.65,"y":66.88,"color":"yellow","corner":true},{"x":13.55,"y":58.37,"color":"green"},{"x":13.55,"y":49.76,"color":"blue"},{"x":13.52,"y":41.19,"color":"red"},{"x":13.64,"y":32.8,"color":"pink","corner":true},{"x":21.57,"y":32.61,"color":"yellow","corner":true},{"x":21.76,"y":24.27,"color":"green","corner":true},{"x":29.79,"y":24.2,"color":"blue"},{"x":37.96,"y":24.16,"color":"red"},{"x":46.1,"y":24.19,"color":"pink"},{"x":54.17,"y":24.2,"color":"yellow"},{"x":62.19,"y":24.28,"color":"green","corner":true},{"x":62.35,"y":32.62,"color":"blue","corner":true},{"x":70.2,"y":32.74,"color":"red","corner":true},{"x":70.34,"y":41.23,"color":"pink"},{"x":70.26,"y":49.65,"color":"yellow","corner":true},{"x":62.25,"y":49.75,"color":"green"},{"x":54.18,"y":49.75,"color":"blue"},{"x":41.37,"y":49.66,"finish":true,"second":{"x":46.65,"y":49.68}}]},"akalaadventure":{"aspect":1.1309,"spaces":[{"x":36.17,"y":74.07,"note":"Start"},{"x":41.55,"y":65.71,"z":true},{"x":41.78,"y":57.48,"color":"yellow"},{"x":41.86,"y":49.18,"color":"green","corner":true},{"x":49.16,"y":49.01,"color":"blue","corner":true},{"x":49.19,"y":40.72,"faint":true},{"x":49.28,"y":32.34,"color":"pink"},{"x":49.19,"y":24.09,"arrow":3},{"x":49.23,"y":15.56,"color":"green"},{"x":49.35,"y":7.27,"color":"blue","corner":true},{"x":56.68,"y":7.19,"color":"red"},{"x":63.89,"y":7.27,"arrow":1},{"x":71.62,"y":7.19,"color":"yellow"},{"x":79.16,"y":7.27,"z":true},{"x":86.51,"y":7.25,"color":"blue","corner":true},{"x":86.59,"y":15.56,"color":"red"},{"x":86.32,"y":24.09,"arrow":-4},{"x":86.56,"y":32.27,"faint":true},{"x":86.63,"y":40.72,"color":"green"},{"x":86.53,"y":49.01,"color":"blue","corner":true},{"x":79.31,"y":49.17,"color":"red","corner":true},{"x":79.18,"y":57.36,"color":"pink","corner":true},{"x":71.95,"y":57.52,"color":"yellow","corner":true},{"x":71.85,"y":65.71,"arrow":2},{"x":71.85,"y":74.71,"arrow":-2},{"x":71.81,"y":82.57,"color":"red","corner":true},{"x":64.3,"y":82.71,"faint":true},{"x":57.05,"y":82.62,"color":"yellow"},{"x":49.72,"y":82.76,"color":"green","corner":true},{"x":49.57,"y":90.97,"color":"blue"},{"x":38.01,"y":90.89,"finish":true,"second":{"x":43.25,"y":90.91}}]},"ulaulauproar":{"aspect":1.1309,"spaces":[{"x":68.31,"y":32.72,"note":"Start"},{"x":62.56,"y":41.09,"next":[2,31],"fork":["Right (long way)","Left (shortcut over the Mountain)"],"note":"Fork"},{"x":69.99,"y":40.97,"color":"yellow"},{"x":77.15,"y":40.9,"arrow":4},{"x":84.7,"y":41.05,"color":"blue","corner":true},{"x":84.84,"y":49.18,"color":"red","corner":true},{"x":92.09,"y":49.39,"color":"pink","corner":true},{"x":92.18,"y":57.44,"z":true},{"x":92.18,"y":65.89,"arrow":-2,"corner":true},{"x":84.79,"y":66.03,"color":"blue"},{"x":77.32,"y":66.08,"faint":true,"corner":true},{"x":77.34,"y":74.24,"color":"pink","corner":true},{"x":70.01,"y":74.33,"color":"yellow"},{"x":62.71,"y":74.43,"color":"green","corner":true},{"x":62.69,"y":82.71,"arrow":1,"corner":true},{"x":55.13,"y":82.71,"z":true},{"x":47.84,"y":82.62,"color":"pink","corner":true},{"x":47.69,"y":74.41,"color":"yellow","corner":true},{"x":40.48,"y":74.22,"color":"green","corner":true},{"x":40.27,"y":66.35,"arrow":2},{"x":40.35,"y":57.81,"faint":true,"corner":true},{"x":32.98,"y":57.67,"color":"pink"},{"x":25.69,"y":57.56,"color":"yellow","corner":true},{"x":25.59,"y":49.27,"color":"green"},{"x":25.59,"y":40.92,"color":"blue"},{"x":25.4,"y":32.54,"faint":true,"corner":true},{"x":32.99,"y":32.63,"color":"pink"},{"x":40.29,"y":32.48,"color":"yellow","corner":true},{"x":40.38,"y":24.2,"color":"green"},{"x":40.31,"y":15.88,"color":"blue"},{"x":28.53,"y":15.91,"finish":true,"second":{"x":33.76,"y":15.91}},{"x":54.97,"y":40.9,"arrow":-2},{"x":47.86,"y":41.01,"color":"green","corner":true},{"x":47.79,"y":49.26,"color":"blue"},{"x":47.74,"y":57.81,"mountain":true,"next":[20],"corner":true}]},"ponipass":{"aspect":1.1309,"spaces":[{"x":13.26,"y":91.34,"note":"Start"},{"x":19.05,"y":82.98,"z":true},{"x":19.0,"y":74.69,"color":"yellow"},{"x":19.0,"y":66.23,"color":"green"},{"x":19.07,"y":57.85,"color":"blue","corner":true},{"x":26.62,"y":57.75,"color":"red"},{"x":34.09,"y":57.85,"color":"pink","corner":true},{"x":34.18,"y":66.22,"color":"yellow"},{"x":33.92,"y":74.71,"arrow":1,"corner":true},{"x":41.64,"y":74.69,"color":"blue"},{"x":49.18,"y":74.68,"next":[11,31],"fork":["Down (long way)","Up (shortcut, more Faint spaces)"],"note":"Fork"},{"x":49.27,"y":83.03,"color":"pink","corner":true},{"x":56.66,"y":82.98,"arrow":2},{"x":64.21,"y":83.12,"color":"green"},{"x":71.6,"y":82.97,"color":"blue","corner":true},{"x":71.53,"y":74.71,"z":true},{"x":71.73,"y":66.29,"color":"pink","corner":true},{"x":79.19,"y":66.15,"color":"yellow","corner":true},{"x":79.16,"y":57.62,"either":3},{"x":79.35,"y":49.33,"color":"blue","corner":true},{"x":86.64,"y":49.13,"color":"red","corner":true},{"x":86.72,"y":40.78,"color":"pink"},{"x":86.63,"y":32.4,"color":"yellow","corner":true},{"x":79.34,"y":32.18,"color":"green","corner":true},{"x":79.41,"y":23.81,"arrow":4,"corner":true},{"x":71.78,"y":23.86,"color":"red"},{"x":64.32,"y":23.86,"color":"pink"},{"x":56.84,"y":23.86,"color":"yellow"},{"x":49.43,"y":23.81,"faint":true,"corner":true},{"x":49.24,"y":15.55,"color":"blue"},{"x":37.77,"y":15.45,"finish":true,"second":{"x":42.6,"y":15.45}},{"x":49.21,"y":66.23,"color":"pink"},{"x":49.19,"y":57.81,"faint":true},{"x":49.19,"y":49.08,"arrow":-3,"corner":true},{"x":41.85,"y":49.14,"color":"blue","corner":true},{"x":41.55,"y":40.72,"faint":true},{"x":41.85,"y":32.4,"color":"pink","corner":true},{"x":49.17,"y":32.19,"next":[28],"color":"yellow","corner":true}]}};
+const BUILTIN_TS=1798202408762; // when the built-in maps were made: older saved copies are ignored
+let LOCAL_TRACKS={};try{LOCAL_TRACKS=JSON.parse(localStorage.getItem('aa_tracks')||'{}')}catch(e){LOCAL_TRACKS={}}
+const realTrack=t=>t&&Array.isArray(t.spaces)&&t.spaces.length>=2;
+for(const k in LOCAL_TRACKS)if(!realTrack(LOCAL_TRACKS[k])||!(LOCAL_TRACKS[k]._saved>BUILTIN_TS))delete LOCAL_TRACKS[k]; // an empty saved board never hides a built-in one
+const SITE_TRACKS={};
+let TRACKS=JSON.parse(JSON.stringify(Object.assign({},BUILTIN_TRACKS,LOCAL_TRACKS)));
+function saveTracks(){const k=tkKey();if(k&&TRACKS[k]){delete TRACKS[k]._dist;TRACKS[k]._saved=Date.now()}if(k&&TRACKS[k]){if(realTrack(TRACKS[k]))LOCAL_TRACKS[k]=TRACKS[k];else delete LOCAL_TRACKS[k]}try{localStorage.setItem('aa_tracks',JSON.stringify(LOCAL_TRACKS))}catch(e){}}
+async function loadSiteTracks(){
+  if(!/^https?:$/.test(location.protocol))return;
+  try{const base=location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'');const r=await fetch(base+'tracks.json',{cache:'no-store'});if(!r.ok)return;
+    const j=await r.json();Object.assign(SITE_TRACKS,j);
+    if(!(j._saved>BUILTIN_TS))return; // an older tracks.json than the built-in maps is ignored
+    for(const k in j)if(k!=='_saved'&&!LOCAL_TRACKS[k]&&realTrack(j[k]))TRACKS[k]=j[k]; // this browser's own edits win
+  }catch(e){}
+}
+const COLOURS=['','red','blue','yellow','green','pink','purple','orange'];
+let TK={board:0,sel:null,add:true};
+function tkKey(){return boards[TK.board]?norm(boards[TK.board].name):null}
+function tkTrack(){const k=tkKey();if(!k)return null;if(!TRACKS[k])TRACKS[k]={aspect:1.5,spaces:[]};return TRACKS[k]}
+function renderTracks(){
+  $('tkBoard').innerHTML=boards.map((b,i)=>`<option value="${i}">${esc(b.name)} (${(TRACKS[norm(b.name)]||{spaces:[]}).spaces.length} spaces)</option>`).join('');
+  if(!boards.length){$('tkSel').innerHTML='<p class="muted">Load your board images first (from the site, or the Boards picker on the Play tab).</p>';return}
+  $('tkBoard').value=TK.board;$('tkImg').src=boards[TK.board].url;
+  $('tkAdd').textContent=TK.add?'➕ Add spaces: ON':'➕ Add spaces: OFF';
+  drawDots();drawSel();
+}
+function tkIsFinish(T,i){return T.spaces.some(x=>x.finish)?!!T.spaces[i].finish:i===T.spaces.length-1}
+function spaceClass(s,i,n,T){return [i===0?'start':'',n>1&&tkIsFinish(T,i)?'finish':'',s.faint?'faint':'',s.z?'z':'',s.arrow?'arrow':'',s.mountain?'mountain':'',s.corner?'corner':''].join(' ')}
+function spaceLabel(s,i,n){
+  let t=i===0?'S':String(i);
+  if(s.arrow)t+=` ${s.arrow>0?'→+':'←'}${Math.abs(s.arrow)}`;
+  if(s.either)t+=' ±'+s.either;if(s.z)t+=' Z';if(s.faint)t+=' 💫';if(s.mountain)t+=' ⛰';if(s.mystery)t+=' ?';if(s.next&&s.next.length>1)t+=' ⑂';
+  return t;
+}
+function drawDots(){
+  const T=tkTrack(),L=$('tkDots');L.innerHTML='';if(!T)return;const n=T.spaces.length;
+  const lines=[];T.spaces.forEach((s,i)=>{const nx=s.next||(tkIsFinish(T,i)||i+1>=n?[]:[i+1]);nx.forEach(j=>{const b=T.spaces[j];if(b)lines.push(`<line x1="${s.x}" y1="${s.y}" x2="${b.x}" y2="${b.y}" stroke="#111" stroke-width="0.35"/>`)})});
+  L.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">${lines.join('')}</svg>`;
+  T.spaces.forEach((s,i)=>{
+    const d=document.createElement('div');d.className='tkdot '+spaceClass(s,i,n,T)+(TK.sel===i?' sel':'');
+    d.style.left=s.x+'%';d.style.top=s.y+'%';d.textContent=spaceLabel(s,i,n);
+    if(s.color)d.style.boxShadow=`0 0 0 3px ${s.color}`;
+    d.onpointerdown=e=>{e.stopPropagation();e.preventDefault();TK.sel=i;drawSel();d.classList.add('sel');
+      const r=$('tkWrap').getBoundingClientRect();let moved=false;try{d.setPointerCapture(e.pointerId)}catch(err){}
+      d.onpointermove=ev=>{moved=true;s.x=+((ev.clientX-r.left)/r.width*100).toFixed(2);s.y=+((ev.clientY-r.top)/r.height*100).toFixed(2);d.style.left=s.x+'%';d.style.top=s.y+'%'};
+      d.onpointerup=()=>{d.onpointermove=null;d.onpointerup=null;saveTracks();drawDots()};
+    };
+    L.append(d);
+  });
+}
+function drawSel(){
+  const T=tkTrack(),P=$('tkSel');if(!T)return;const n=T.spaces.length,i=TK.sel;
+  if(i==null||!T.spaces[i]){P.innerHTML=`<h3 style="margin-top:0">${esc(boards[TK.board].name)}</h3><p>${n} spaces mapped.</p><p class="muted" style="font-size:13px">Click a dot to tag it. Tags: arrow (spaces and direction), Faint space, Z Crystal, Mountain, corner (for Sandshrew and Wishiwashi), and colour (for Xurkitree).</p>`;return}
+  const s=T.spaces[i];
+  P.innerHTML=`<h3 style="margin-top:0">Space ${i===0?'Start':tkIsFinish(T,i)?'Finish ('+i+')':i}</h3>
+    ${s.mystery?`<p style="color:var(--accent);font-size:13px">Unknown tile: ${esc(s.mystery)}. It does nothing until its effect is decided. <label><input type="checkbox" id="tkMyst"> clear</label></p>`:''}
+    <div class="tkrow"><label>Arrow <input type="number" id="tkArrow" value="${s.arrow||0}" step="1"></label><span class="muted" style="font-size:12px">+ forward, − back, 0 none</span></div>
+    <div class="tkrow"><label>Either way <input type="number" id="tkEither" value="${s.either||0}" min="0" step="1"></label><span class="muted" style="font-size:12px">racer chooses forward or back this many</span></div>
+    <div class="tkrow"><label><input type="checkbox" id="tkFaint" ${s.faint?'checked':''}> Faint space</label></div>
+    <div class="tkrow"><label><input type="checkbox" id="tkZ" ${s.z?'checked':''}> Z Crystal</label></div>
+    <div class="tkrow"><label><input type="checkbox" id="tkMtn" ${s.mountain?'checked':''}> Mountain</label></div>
+    <div class="tkrow"><label><input type="checkbox" id="tkCorner" ${s.corner?'checked':''}> Corner</label></div>
+    <div class="tkrow"><label><input type="checkbox" id="tkFin" ${s.finish?'checked':''}> Finish (needed when the track branches)</label></div>
+    <div class="tkrow"><label>Next spaces <input type="text" id="tkNextIn" value="${(s.next||[]).join(', ')}" placeholder="auto" style="width:90px"></label><span class="muted" style="font-size:12px">blank = the next number; two numbers = a fork</span></div>
+    <div class="tkrow"><label>Fork choices <input type="text" id="tkForkIn" value="${esc((s.fork||[]).join(' | '))}" placeholder="Left | Right" style="width:150px"></label></div>
+    <div class="tkrow"><label>Colour <select id="tkColor">${COLOURS.map(c=>`<option value="${c}" ${s.color===c?'selected':''}>${c||'—'}</option>`).join('')}</select></label></div>
+    <p><button id="tkPrev">◀ Prev</button> <button id="tkNext">Next ▶</button></p>`;
+  const upd=()=>{s.arrow=Math.trunc(+$('tkArrow').value)||0;s.faint=$('tkFaint').checked;s.z=$('tkZ').checked;s.mountain=$('tkMtn').checked;s.corner=$('tkCorner').checked;s.color=$('tkColor').value;
+    s.finish=$('tkFin').checked;s.either=Math.max(0,Math.trunc(+$('tkEither').value)||0);const nx=$('tkNextIn').value.split(/[ ,]+/).filter(Boolean).map(Number).filter(v=>Number.isInteger(v)&&v>=0&&v<n);s.next=nx.length?nx:null;
+    const fk=$('tkForkIn').value.split('|').map(x=>x.trim()).filter(Boolean);s.fork=fk.length?fk:null;if($('tkMyst')&&$('tkMyst').checked)s.mystery=null;
+    for(const k of ['arrow','faint','z','mountain','corner','color','finish','next','fork','mystery','either'])if(!s[k])delete s[k];saveTracks();drawDots();drawSel()};
+  ['tkArrow','tkEither','tkFaint','tkZ','tkMtn','tkCorner','tkColor','tkFin','tkNextIn','tkForkIn'].forEach(id=>$(id).onchange=upd);if($('tkMyst'))$('tkMyst').onchange=upd;
+  $('tkPrev').onclick=()=>{TK.sel=Math.max(0,i-1);drawDots();drawSel()};
+  $('tkNext').onclick=()=>{TK.sel=Math.min(n-1,i+1);drawDots();drawSel()};
+}
+$('tkWrap').addEventListener('pointerdown',e=>{
+  if(!TK.add||!boards.length)return;const T=tkTrack(),r=$('tkWrap').getBoundingClientRect();
+  const img=$('tkImg');if(img.naturalWidth)T.aspect=img.naturalWidth/img.naturalHeight;
+  const sp={x:+((e.clientX-r.left)/r.width*100).toFixed(2),y:+((e.clientY-r.top)/r.height*100).toFixed(2)};
+  if($('tkInsert').checked&&TK.sel!=null){T.spaces.splice(TK.sel+1,0,sp);TK.sel++}else{T.spaces.push(sp);TK.sel=T.spaces.length-1}
+  saveTracks();renderTracks();
+});
+$('tkBoard').onchange=e=>{TK.board=+e.target.value;TK.sel=null;renderTracks()};
+$('tkAdd').onclick=()=>{TK.add=!TK.add;$('tkWrap').style.cursor=TK.add?'crosshair':'default';renderTracks()};
+$('tkUndo').onclick=()=>{const T=tkTrack();if(T&&T.spaces.length){T.spaces.pop();TK.sel=null;saveTracks();renderTracks()}};
+$('tkDel').onclick=()=>{const T=tkTrack();if(T&&TK.sel!=null){T.spaces.splice(TK.sel,1);TK.sel=null;saveTracks();renderTracks()}};
+$('tkClear').onclick=()=>{const b=$('tkClear');if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Click again to clear';setTimeout(()=>{delete b.dataset.armed;b.textContent='Clear board'},3000);return}
+  delete b.dataset.armed;b.textContent='Clear board';const T=tkTrack();if(T){T.spaces=[];TK.sel=null;saveTracks();renderTracks()}};
+$('tkReset').onclick=()=>{const k=tkKey();if(!k)return;delete LOCAL_TRACKS[k];try{localStorage.setItem('aa_tracks',JSON.stringify(LOCAL_TRACKS))}catch(e){}
+  TRACKS[k]=JSON.parse(JSON.stringify(SITE_TRACKS[k]||BUILTIN_TRACKS[k]||{aspect:1.5,spaces:[]}));TK.sel=null;renderTracks()};
+$('tkExport').onclick=()=>{
+  const out={_saved:Date.now()};for(const k in TRACKS)if(TRACKS[k].spaces&&TRACKS[k].spaces.length)out[k]=TRACKS[k];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download='tracks.json';document.body.append(a);a.click();a.remove();
+};
+$('tkImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());delete j._saved;for(const k in j)if(realTrack(j[k])){j[k]._saved=Date.now();TRACKS[k]=j[k];LOCAL_TRACKS[k]=j[k]}try{localStorage.setItem('aa_tracks',JSON.stringify(LOCAL_TRACKS))}catch(e){}renderTracks()}catch(err){$('tkHelp').insertAdjacentHTML('afterbegin','<b style="color:#ff6b6b">That file is not a valid tracks.json. </b>')}};
+
+// ---------- engine ----------
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let BUSY=false, CONTROL=false, UNDO=[];
+function curTrack(){if(!g||!boards.length||!boards[g.boardIdx])return null;const T=TRACKS[norm(boards[g.boardIdx].name)];return T&&T.spaces&&T.spaces.length>=2?T:null}
+function tName(t){return esc(players[t.p])+"'s "+esc(cards[t.ci].name)}
+function glog(s){g.log.push(s)}
+function snapshot(){UNDO.push(JSON.stringify(g));if(UNDO.length>40)UNDO.shift()}
+function undo(){if(BUSY||ASK||!UNDO.length)return;g=JSON.parse(UNDO.pop());glog(B('↩ Host undid the last action','↩ โฮสต์ย้อนการกระทำล่าสุด'));renderGame()}
+function layoutTokens(){
+  const T=curTrack();if(!T)return;const groups={};
+  g.tokens.forEach(t=>{if(t.pos==null)t.pos=0;(groups[t.pos]=groups[t.pos]||[]).push(t)});
+  for(const pos in groups){const arr=groups[pos],sp=T.spaces[Math.min(+pos,T.spaces.length-1)],m=arr.length;
+    arr.forEach((t,i)=>{if(t.place&&isFinish(T,+pos)){const q=t.place===2&&sp.second?sp.second:sp;t.x=q.x;t.y=q.y;return}
+      const a=m>1?i/m*2*Math.PI-Math.PI/2:0,r=m>1?2.4:0;t.x=sp.x+Math.cos(a)*r;t.y=sp.y+Math.sin(a)*r*(T.aspect||1.5)});}
+}
+function nearestSpace(x,y){const T=curTrack();let best=0,bd=1e9;T.spaces.forEach((s,i)=>{const d=(s.x-x)**2+((s.y-y)/(T.aspect||1.5))**2;if(d<bd){bd=d;best=i}});return best}
+function finishRacer(t,meltan){
+  const T=curTrack();if(!isFinish(T,t.pos))t.pos=finishIndex(T);if(t.place||t.out)return;
+  t.place=g.tokens.filter(x=>x.place).length+1;t.faint=false;
+  const pts=POINTS[g.race-1];
+  if(pts&&t.place<=2){g.scores[t.p]+=pts[t.place-1];glog(B(`🏁 ${tName(t)} crosses the finish in ${t.place===1?'1st':'2nd'}: +${pts[t.place-1]} point${pts[t.place-1]===1?'':'s'}`,`🏁 ${tNameTh(t)} เข้าเส้นชัยเป็นที่ ${t.place}: +${pts[t.place-1]} แต้ม`))}
+  if(t.place===1&&SCRIPT){const lu=g.tokens.find(o=>o!==t&&!o.place&&has(o,'lunala')&&o.lunaPick===t.p);
+    if(lu){pw(lu,B(`Lunar Prediction: ${tName(lu)} predicted ${tName(t)} would win! The race ends and Lunala finishes 2nd`,`Lunar Prediction: ${tNameTh(lu)} ทายถูกว่า ${tNameTh(t)} จะชนะ! เรซจบทันทีและ Lunala ได้ที่ 2`));finishRacer(lu)}}
+  if(t.place>=2){g.raceOver=true;glog(B('<b>Race over!</b> Press End race when everyone is ready.','<b>จบเรซ!</b> กด จบเรซ เมื่อทุกคนพร้อม'))}
+}
+// Moves a token space by space. kind: 'main' | 'board' | 'power'. natural = the main-move die (after rerolls) for the Mountain rule.
+async function stepMove(t,n,kind,natural,toward){
+  const T=curTrack(),dir=Math.sign(n);let left=Math.abs(n);
+  if(!left)return 'none';
+  if(blocked(t)){glog(B(`🐻 Bear Hug: ${tName(t)} can't leave Bewear's space`,`🐻 Bear Hug: ${tNameTh(t)} ออกจากช่องของ Bewear ไม่ได้`));return 'none'}
+  if(kind==='main'&&T.spaces[t.pos].mountain&&natural!==6){glog(B(`⛰ ${tName(t)} is on the Mountain and needs a 6 to move on`,`⛰ ${tNameTh(t)} อยู่บนภูเขา ต้องทอยได้ 6 ถึงจะไปต่อได้`));return 'stuck'}
+  t.trail=t.trail||[];
+  while(left>0){
+    let np;
+    if(dir>0){
+      const nx=nextsOf(T,t.pos);if(!nx.length)break;
+      const reach=toward!=null?nx.filter(j=>canReach(T,j,toward)):[];
+      if(reach.length===1)np=reach[0];
+      else if(nx.length>1){const sp=T.spaces[t.pos],labels=sp.fork&&sp.fork.length===nx.length?sp.fork:nx.map(j=>'Toward space '+j);
+        const c=await ask(t.p,B(`${players[t.p]}'s ${cards[t.ci].name}: which way?`,`${cards[t.ci].name} ของ ${players[t.p]}: จะไปทางไหน?`),labels.map(l=>B(l,lgTh(l))));np=nx[c]!=null?nx[c]:nx[0];glog(B(`⑂ ${tName(t)} goes ${esc(labels[c]||labels[0])}`,`⑂ ${tNameTh(t)} ไป${esc(lgTh(labels[c]||labels[0]))}`))}
+      else np=nx[0];
+      t.trail.push(t.pos);
+    }else{np=t.trail.length?t.trail.pop():prevOf(T,t.pos);if(np<0)break}
+    // what entering this space costs
+    let cost=1;const occ=g.tokens.filter(o=>o!==t&&!o.place&&!o.out&&o.pos===np);
+    if(SCRIPT&&occ.some(o=>has(o,'araquanid'))){cost=2;if(left<2){if(dir>0)t.trail.pop();glog(B(`✨ Sticky Web: Araquanid's space counts as 2, so ${tName(t)} stops just before it`,`✨ Sticky Web: ช่องของ Araquanid นับเป็น 2 ช่อง ${tNameTh(t)} เลยหยุดก่อนถึง`));break}}
+    if(SCRIPT&&has(t,'cutiefly')&&occ.length)cost=0;
+    if(SCRIPT&&cost>0&&has(t,'sandshrew')&&!t._sand&&T.spaces[np].corner){const c=await ask(t.p,B(`${who(t)} (Corner Cutter): skip this corner space? It won't count as a step.`,`${whoTh(t)} (Corner Cutter): ข้ามช่องหัวมุมนี้ไหม? จะไม่นับเป็นก้าว`),[B('Skip it','ข้าม'),B('No','ไม่')]);if(c===0){cost=0;t._sand=true;pw(t,B(`Corner Cutter: ${tName(t)} cuts the corner`,`Corner Cutter: ${tNameTh(t)} ตัดหัวมุม`))}}
+    t.pos=np;left-=cost;if(left<0)left=0;layoutTokens();renderTokens();sync();await sleep(170);
+    if(isFinish(T,t.pos)){finishRacer(t);return 'finished'}
+    if(kind==='main'&&dir>0&&left>0&&T.spaces[t.pos].mountain&&natural!==6){glog(B(`⛰ ${tName(t)} stops on the Mountain (only a 6 gets past it)`,`⛰ ${tNameTh(t)} หยุดบนภูเขา (ต้องทอยได้ 6 ถึงจะข้ามได้)`));break}
+    if(SCRIPT&&kind==='main'&&dir>0&&left>0&&!(natural>=4)){const ex=g.tokens.find(o=>o!==t&&has(o,'exeggutor')&&!o.out&&o.pos===t.pos);if(ex){pw(ex,B(`Towering Tree: ${tName(t)} needed a 4 or higher to pass Exeggutor, so it stops on its space`,`Towering Tree: ${tNameTh(t)} ต้องทอยได้ 4 ขึ้นไปถึงจะแซง Exeggutor ได้ เลยหยุดที่ช่องของมัน`));break}}
+  }
+  return 'moved';
+}
+// Board space effects when a racer stops on a space.
+async function arrive(t,seen){
+  seen=seen||new Set();const T=curTrack(),sp=T.spaces[t.pos];if(t.place||!sp)return;
+  if(sp.z){g.scores[t.p]+=1;glog(B(`⚡ ${tName(t)} lands on a Z Crystal: +1 point`,`⚡ ${tNameTh(t)} หยุดบนช่อง Z Crystal: +1 แต้ม`))}
+  if(sp.faint&&!t.faint)await faint(t,`💫 ${tName(t)} lands on a Faint space and faints`);
+  if(g.xurk&&!sp.faint&&sp.color===g.xurk.color&&!t.faint){const x=g.tokens.find(o=>o.p===g.xurk.p);
+    if(x&&has(x,'xurkitree')&&lasts().includes(x)&&x!==t){pw(x,'');await faint(t,`✨ Exposed Circuits: ${tName(t)} lands on a ${g.xurk.color} space and faints`)}else if(!x||!lasts().includes(x))g.xurk=null}
+  if(sp.arrow){
+    if(seen.has(t.pos)){glog(B('🔁 Arrow loop: completed once, so it stops here','🔁 ลูกศรวนลูป: ครบหนึ่งรอบแล้ว เลยหยุดตรงนี้'));return}
+    seen.add(t.pos);const dbl=has(t,'togedemaru')?2:1;glog(B(`➡ ${tName(t)} follows an arrow ${sp.arrow>0?'forward':'back'} ${Math.abs(sp.arrow)*dbl}${dbl>1?' (Tuck n\' Roll doubles it)':''}`,`➡ ${tNameTh(t)} ไปตามลูกศร${sp.arrow>0?'ไปข้างหน้า':'ถอยหลัง'} ${Math.abs(sp.arrow)*dbl}${dbl>1?' (Tuck n\' Roll คูณสอง)':''}`));if(dbl>1)pw(t,'');
+    const r=await stepMove(t,sp.arrow*dbl,'board');if(r!=='finished')await arrive(t,seen);
+  }else if(sp.either){
+    if(seen.has(t.pos)){glog(B('🔁 Loop: completed once, so it stops here','🔁 วนลูป: ครบหนึ่งรอบแล้ว เลยหยุดตรงนี้'));return}
+    seen.add(t.pos);
+    const c=await ask(t.p,B(`${players[t.p]}'s ${cards[t.ci].name}: go forward ${sp.either} or back ${sp.either}?`,`${cards[t.ci].name} ของ ${players[t.p]}: เดินหน้า ${sp.either} หรือถอยหลัง ${sp.either}?`),[B(`Forward ${sp.either} (toward the finish)`,`เดินหน้า ${sp.either} (เข้าหาเส้นชัย)`),B(`Back ${sp.either}`,`ถอยหลัง ${sp.either}`)]);
+    glog(B(`↕ ${tName(t)} chooses to go ${c===0?'forward':'back'} ${sp.either}`,`↕ ${tNameTh(t)} เลือก${c===0?'เดินหน้า':'ถอยหลัง'} ${sp.either}`));
+    const r=await stepMove(t,c===0?sp.either:-sp.either,'board');if(r!=='finished')await arrive(t,seen);
+  }
+}
+function curToken(){return g&&g.tokens.find(x=>x.p===turnOrder()[g.turn])}
+function isFinish(T,i){return tkIsFinish(T,i)}
+function nextsOf(T,i){const s=T.spaces[i];if(!s)return [];if(s.next)return s.next;if(isFinish(T,i)||i+1>=T.spaces.length)return [];return [i+1]}
+function canReach(T,a,b){const seen=new Set([a]),q=[a];while(q.length){const i=q.shift();if(i===b)return true;for(const j of nextsOf(T,i))if(!seen.has(j)){seen.add(j);q.push(j)}}return false}
+function prevOf(T,i){for(let j=0;j<T.spaces.length;j++)if(nextsOf(T,j).includes(i))return j;return i-1}
+function finishIndex(T){const i=T.spaces.findIndex(x=>x.finish);return i>=0?i:T.spaces.length-1}
+// ---- choices: the racer's owner answers on their screen; the host can always answer for them
+let ASK=null;
+function ask(p,q,opts){return new Promise(res=>{ASK={id:String(Date.now())+Math.random(),p,q,opts,res};renderAsk();sync()})}
+function answerAsk(i){if(!ASK)return;const a=ASK;ASK=null;renderAsk();sync();a.res(i)}
+function renderAsk(){const b=$('askBox');if(!ASK){b.classList.add('hide');return}b.classList.remove('hide');
+  const online=NET.conns.some(c=>c.open&&c.seat===ASK.p);
+  b.innerHTML=`<div class="panel"><h3 style="margin-top:0">${esc(lg(ASK.q))}</h3><p class="muted" style="font-size:13px">${esc(players[ASK.p])} ${T(online?'chooses on their screen. You can also answer for them.':'chooses.',online?'เลือกบนจอของตัวเอง คุณตอบแทนได้ด้วย':'เป็นคนเลือก')}</p><div class="row">${ASK.opts.map((o,i)=>`<button class="primary" data-a="${i}">${esc(lg(o))}</button>`).join('')}</div></div>`;
+  b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>answerAsk(+x.dataset.a))}
+async function autoMainUnused(final){
+  const t=curToken();if(!curTrack()||!g.revealed||g.raceOver||!t||t.place)return;
+  BUSY=true;renderGame();
+  try{const r=await stepMove(t,final,'main',final);if(r==='moved')await arrive(t)}
+  finally{BUSY=false;layoutTokens();renderGame()}
+}
+// Fainted racers stand up instead of rolling; finished racers are skipped.
+function standUp(){const t=curToken();snapshot();t.faint=false;glog(B(`🧍 ${tName(t)} gets back up and skips this main move`,`🧍 ${tNameTh(t)} ลุกขึ้น และข้ามการเดินหลักนี้`));renderGame()}
+async function nextTurn(){
+  if(BUSY||ASK)return;snapshot();
+  if(SCRIPT&&curTrack()&&g.revealed&&!g.raceOver){BUSY=true;try{await turnEnd(curToken())}catch(e){console.error(e)}finally{BUSY=false}}
+  const n=players.length,ord=turnOrder();
+  const cut=g.cutIn;g.cutIn=null;
+  if(cut!=null&&g.tokens.some(t=>t.p===cut&&!t.place&&!t.out)&&(ord[g.turn]!==cut||g.tokens.find(t=>t.p===cut&&has(t,'solgaleo')))){
+    if(g.resume==null)g.resume=g.turn;g.turn=ord.indexOf(cut);glog(B(`✂ ${esc(players[cut])} cuts in line`,`✂ ${esc(players[cut])} แซงคิว`));renderGame();await turnStart();return}
+  if(g.resume!=null){g.turn=g.resume;g.resume=null}
+  for(let i=0;i<n;i++){g.turn=(g.turn+1)%n;const t=curToken();if(!t||(!t.place&&!t.out))break}
+  renderGame();await turnStart();
+}
+function farthestBehind(){ // who starts the next race: the racer farthest behind (lowest space), first in turn order on a tie
+  if(!g.tokens.length)return g.start;const ord=turnOrder();let best=null;
+  ord.forEach(p=>{const t=g.tokens.find(x=>x.p===p);if(!t||t.out)return;const v=t.place?-1:distOf(t);if(best==null||v>best.v)best={p,v}});
+  return best?best.p:g.start;
+}
+
+$('startBtn').onclick=startDraft;
+i18nObs.observe(document.body,{childList:true,subtree:true,characterData:true});setLang(LANG);
+renderNameInputs();
+</script>
+</body>
+</html>
